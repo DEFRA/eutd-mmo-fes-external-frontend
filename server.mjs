@@ -24,6 +24,7 @@ import { createRequestHandler } from "@react-router/express";
 import compression from "compression";
 import express from "express";
 import morgan from "morgan";
+import rateLimit from "express-rate-limit";
 import os from "node:os";
 import path from "node:path";
 import url from "node:url";
@@ -61,6 +62,17 @@ app.use(publicPath, express.static(assetsBuildDirectory));
 app.use(express.static("public", { maxAge: "1h" }));
 
 app.use(morgan("tiny"));
+
+// Caps requests per client IP for the browser-called /get-* and /set-* resource routes
+// (autocomplete searches, dropdown lookups, cookie preference).
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: Number.parseInt(process.env.API_RATE_LIMIT_PER_MIN ?? "", 10) || 30,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many requests" },
+});
+app.use(/^\/(get|set)-[^/]+\/?$/, apiLimiter);
 
 app.all(
   "*",
