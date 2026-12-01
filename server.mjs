@@ -71,6 +71,8 @@ const apiLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: { error: "Too many requests" },
+  // Cypress runs the whole suite from one IP, which would exhaust the shared counter
+  skip: () => process.env.NODE_ENV === "test",
 });
 app.use(/^\/(get|set)-[^/]+\/?$/, apiLimiter);
 
