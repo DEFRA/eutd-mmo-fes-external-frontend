@@ -77,7 +77,7 @@ export const AutocompleteFormField = ({
 }: AutocompleteFormFieldProps) => {
   const { t } = useTranslation("common");
   const rootData = useRouteLoaderData<IMainAppProps>("root");
-  const resolvedDebounceMs = debounceMs ?? rootData?.autocompleteDebounceMs ?? 300;
+  const resolvedDebounceMs = debounceMs ?? rootData?.autocompleteDebounceMs;
   const [status, setStatus] = React.useState("");
   const listboxId = `${id}__listbox`;
   const change = (length: number, property: string, position: number) => {
