@@ -36,18 +36,17 @@ describe("Page flicker: pre-hydration rendering matches the hydrated page", () =
   });
 
   describe("autocomplete fallback", () => {
-    it("shows the fallback select without a dropdown arrow, at the same size as the hydrated input", () => {
+    it("shows an inert input in place of the fallback select, at the same size as the hydrated input", () => {
       visitBeforeHydration(processingStatementDestinationUrl, { testCaseId: TestCaseId.PSWhatExportDestination });
 
+      cy.get("select#exportDestination").should("not.be.visible");
+      cy.get("[data-testid='exportDestination-placeholder']").should("be.visible").and("have.attr", "readonly");
+
       let preSize: { width: number; height: number; top: number };
-      cy.get("select#exportDestination")
-        .should("be.visible")
-        .and("have.css", "appearance", "none")
-        .and("have.css", "background-image", "none")
-        .then(($select) => {
-          const rect = $select[0].getBoundingClientRect();
-          preSize = { width: rect.width, height: rect.height, top: rect.top };
-        });
+      cy.get("[data-testid='exportDestination-placeholder']").then(($placeholder) => {
+        const rect = $placeholder[0].getBoundingClientRect();
+        preSize = { width: rect.width, height: rect.height, top: rect.top };
+      });
 
       reloadAndHydrate();
 
@@ -67,10 +66,10 @@ describe("Page flicker: pre-hydration rendering matches the hydrated page", () =
       });
 
       let preWidth: number;
-      cy.get("select#exportDestination")
+      cy.get("[data-testid='exportDestination-placeholder']")
         .should("be.visible")
-        .then(($select) => {
-          preWidth = $select[0].getBoundingClientRect().width;
+        .then(($placeholder) => {
+          preWidth = $placeholder[0].getBoundingClientRect().width;
         });
 
       reloadAndHydrate();

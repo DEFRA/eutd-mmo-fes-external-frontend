@@ -20,6 +20,14 @@
   display: inline-block;
 }
 
+.app-show-block-when-js {
+  display: none;
+}
+
+[data-js="enabled"] .app-show-block-when-js {
+  display: block;
+}
+
 /* The no-JS fallback input is full width; the autocomplete it becomes is half width. */
 [data-js="enabled"] .app-width-one-half-when-js {
   width: 50%;
