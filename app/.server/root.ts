@@ -18,6 +18,7 @@ export const getRootData = async (request: Request): Promise<IMainAppProps> => {
 
   const disableScripts = isProdEnv() ? false : new URL(request.url).searchParams.get("disableScripts");
   const idleTimeoutInMilliseconds: number = Number.parseInt(ENV.IDLE_TIME_OUT_IN_MILLISECONDS);
+  const autocompleteDebounceMs: number = Number.parseInt(ENV.AUTOCOMPLETE_DEBOUNCE_MS);
   const gtmId: string = ENV.GOOGLE_TAG_MANAGER_ID;
   const gaId: string = ENV.GA_TRACKING_ID;
   const clarityProjectId: string = ENV.CLARITY_PROJECT_ID;
@@ -51,6 +52,7 @@ export const getRootData = async (request: Request): Promise<IMainAppProps> => {
     idmLogoutLink: route("/logout"),
     idmLogoutPage: route("/sign-out"),
     idleTimeoutInMilliseconds,
+    autocompleteDebounceMs,
     locale: await i18next.getLocale(request),
     disableScripts: !!disableScripts,
     applicationInsightInstrumentationKey: ENV.APPLICATION_INSIGHTS_INSTRUMENTATION_KEY,
