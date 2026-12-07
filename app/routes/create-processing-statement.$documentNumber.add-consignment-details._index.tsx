@@ -259,7 +259,11 @@ export const action: ActionFunction = async ({ request, params }): Promise<Respo
       return validationResponse;
     }
 
-    return redirect(`/create-processing-statement/${documentNumber}/add-catch-details/${productId}`);
+    const redirectUrl = isEmpty(nextUri)
+      ? `/create-processing-statement/${documentNumber}/add-catch-details/${productId}`
+      : nextUri;
+
+    return redirect(redirectUrl);
   }
 
   if (isDraft) {
@@ -475,6 +479,7 @@ const AddConsignmentDetailsIndex = () => {
                     <AutocompleteFormField
                       id="commodityCode"
                       name="commodityCode"
+                      errorId="commodityCode-error"
                       errorMessageText={commodityCodeErrorMessage}
                       defaultValue={selectedCommodityCode ?? ""}
                       options={commodityCodeOptions}
