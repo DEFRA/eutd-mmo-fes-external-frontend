@@ -113,6 +113,30 @@ describe("Page flicker: pre-hydration rendering matches the hydrated page", () =
       cy.get("#favouritesTab").should("not.be.visible");
     });
 
+    it("shows an inert species input instead of the native select before hydration", () => {
+      visitBeforeHydration(whatAreYouExportingUrl, { testCaseId: TestCaseId.WhatAreYouExporting });
+
+      cy.get("select#species").should("not.be.visible");
+      cy.get("[data-testid='species-placeholder']").should("be.visible").and("have.attr", "readonly");
+
+      let preSize: { width: number; height: number; top: number };
+      cy.get("[data-testid='species-placeholder']").then(($placeholder) => {
+        const rect = $placeholder[0].getBoundingClientRect();
+        preSize = { width: rect.width, height: rect.height, top: rect.top };
+      });
+
+      reloadAndHydrate();
+
+      cy.get("input#species")
+        .should("be.visible")
+        .then(($input) => {
+          const rect = $input[0].getBoundingClientRect();
+          expect(rect.width, "width").to.equal(preSize.width);
+          expect(rect.height, "height").to.equal(preSize.height);
+          expect(rect.top, "top").to.equal(preSize.top);
+        });
+    });
+
     it("renders the same page height before and after hydration", () => {
       visitBeforeHydration(whatAreYouExportingUrl, { testCaseId: TestCaseId.WhatAreYouExporting });
 
