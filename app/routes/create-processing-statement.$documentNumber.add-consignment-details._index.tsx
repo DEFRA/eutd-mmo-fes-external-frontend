@@ -259,11 +259,7 @@ export const action: ActionFunction = async ({ request, params }): Promise<Respo
       return validationResponse;
     }
 
-    const redirectUri = isEmpty(nextUri)
-      ? `/create-processing-statement/${documentNumber}/add-catch-details/${productId}`
-      : nextUri;
-
-    return redirect(redirectUri);
+    return redirect(`/create-processing-statement/${documentNumber}/add-catch-details/${productId}`);
   }
 
   if (isDraft) {
