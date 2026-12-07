@@ -1,5 +1,4 @@
-import * as React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Details, FormInput, ErrorPosition, Button, BUTTON_TYPE } from "@capgeminiuk/dcx-react-library";
 import { redirect, useActionData, useLoaderData, type LoaderFunction, type ActionFunction } from "react-router";
@@ -78,19 +77,6 @@ const resolveCommodityCodeFromInput = (value: string, commodities: CodeAndDescri
 
 const getCommodityCodeLabel = (commodityCodes: LabelAndValue[], currentCommodityCode?: string): string =>
   commodityCodes.find((autoCompleteOption) => autoCompleteOption.value === currentCommodityCode)?.label ?? "";
-
-const getCommodityCodeOptions = (commodityCodes: LabelAndValue[], isHydrated: boolean): string[] => {
-  const labels = commodityCodes.map(({ label }) => label);
-
-  if (isHydrated) {
-    return labels;
-  }
-
-  return ["", ...labels];
-};
-
-const isFocusWithinEditablePair = (element: EventTarget | Element | null, wrapper: HTMLElement | null): boolean =>
-  element instanceof Node && !!wrapper?.contains(element);
 
 // Helper to build valid product data, clearing any fields that failed validation
 const getValidProductData = async (
@@ -336,73 +322,25 @@ const AddConsignmentDetailsIndex = () => {
   );
   const [currentProductDescription, setCurrentProductDescription] = useState<string | undefined>(description ?? "");
   const descriptionInputRef = useRef<HTMLInputElement>(null);
-  const editablePairWrapperRef = useRef<HTMLDivElement>(null);
-  const [isEditablePairUnlocked, setIsEditablePairUnlocked] = useState(false);
+  const [isDescriptionUnlocked, setIsDescriptionUnlocked] = useState(false);
   const hasValidationErrors = !isEmpty(errors);
+  const hasDescriptionError = !isEmpty(errors?.consignmentDescription);
   const hasDescriptionValue = !isValueEmpty(currentProductDescription);
-  const hasCommodityCodeValue = !isValueEmpty(selectedCommodityCode);
 
-  // Locked only once hydrated (no-JS users cannot unlock it) and never while field errors need correcting.
-  const isEditablePairLockActive = isHydrated && isEditing && !hasValidationErrors && !isEditablePairUnlocked;
-  // An empty field never locks, so typing into it is never interrupted.
-  const isDescriptionLocked = isEditablePairLockActive && hasDescriptionValue;
-  const isCommodityCodeLocked = isEditablePairLockActive && hasCommodityCodeValue;
-  const isAnyEditablePairFieldLocked = isDescriptionLocked || isCommodityCodeLocked;
-  const commodityCodeOptions = useMemo(
-    () => getCommodityCodeOptions(commodityCodes, isHydrated),
-    [commodityCodes, isHydrated]
-  );
+  const isDescriptionLocked =
+    isHydrated && isEditing && hasDescriptionValue && !hasDescriptionError && !isDescriptionUnlocked;
+  const commodityCodeLabels = commodityCodes.map(({ label }) => label);
+  const commodityCodeOptions = isHydrated ? commodityCodeLabels : ["", ...commodityCodeLabels];
   const commodityCodeErrorMessage = errors?.commodityCode?.message
     ? t(errors?.commodityCode?.message, { ns: "errorsText" })
     : "";
   const commodityCodeAriaDescribedBy = errors?.commodityCode?.message ? "commodityCode-error" : "commodityCode-hint";
 
   const handleChangeDescription = () => {
-    const shouldFocusCommodityCode = !isDescriptionLocked && isCommodityCodeLocked;
-
     // Flush so readOnly is cleared before focusing; otherwise mobile browsers do not open the keyboard.
-    flushSync(() => setIsEditablePairUnlocked(true));
-
-    if (shouldFocusCommodityCode) {
-      const commodityCodeInput = editablePairWrapperRef.current?.querySelector<HTMLInputElement>("#commodityCode");
-      commodityCodeInput?.focus();
-      return;
-    }
-
+    flushSync(() => setIsDescriptionUnlocked(true));
     descriptionInputRef.current?.focus();
   };
-
-  const handleEditablePairBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-    if (!isEditablePairUnlocked) {
-      return;
-    }
-
-    if (isFocusWithinEditablePair(event.relatedTarget, editablePairWrapperRef.current)) {
-      return;
-    }
-
-    window.setTimeout(() => {
-      if (isFocusWithinEditablePair(document.activeElement, editablePairWrapperRef.current)) {
-        return;
-      }
-
-      const descriptionInput = descriptionInputRef.current;
-      if (descriptionInput) {
-        setCurrentProductDescription(descriptionInput.value);
-      }
-
-      const commodityCodeInput = editablePairWrapperRef.current?.querySelector<HTMLInputElement>("#commodityCode");
-      if (commodityCodeInput) {
-        setSelectedCommodityCode(commodityCodeInput.value);
-      }
-
-      setIsEditablePairUnlocked(false);
-    }, 0);
-  };
-
-  const handleCommodityCodeSelected = useCallback((value: string) => {
-    setSelectedCommodityCode(value);
-  }, []);
 
   useEffect(() => {
     if (!hasValidationErrors && lang === null) {
@@ -466,7 +404,7 @@ const AddConsignmentDetailsIndex = () => {
           >
             <div className="govuk-grid-row">
               <div className="govuk-grid-column-two-thirds">
-                <div ref={editablePairWrapperRef} onBlur={handleEditablePairBlur}>
+                <div>
                   <FormInput
                     containerClassName={
                       isEmpty(errors?.consignmentDescription)
@@ -493,7 +431,7 @@ const AddConsignmentDetailsIndex = () => {
                     inputDivProps={{ className: "app-input-with-action" }}
                     suffix={{
                       properties: {},
-                      content: isAnyEditablePairFieldLocked ? (
+                      content: isDescriptionLocked ? (
                         <button
                           id="change-description"
                           type="button"
@@ -504,10 +442,7 @@ const AddConsignmentDetailsIndex = () => {
                         >
                           {t("commonChangeLink", { ns: "common" })}
                           <span className="govuk-visually-hidden">
-                            {" "}
-                            {isDescriptionLocked
-                              ? t("addConsignmentDetailsConsignmentDescriptionHeader").toLowerCase()
-                              : t("commonCommodityCodeLabel", { ns: "common" }).toLowerCase()}
+                            {t("addConsignmentDetailsConsignmentDescriptionHeader").toLowerCase()}
                           </span>
                         </button>
                       ) : undefined,
@@ -526,6 +461,7 @@ const AddConsignmentDetailsIndex = () => {
                     errorPosition={ErrorPosition.AFTER_HINT}
                     containerClassNameError={isEmpty(errors?.consignmentDescription) ? "" : "govuk-form-group--error"}
                     onChange={(e) => setCurrentProductDescription(e.currentTarget.value)}
+                    onBlur={() => setIsDescriptionUnlocked(false)}
                     hiddenErrorText={t("commonErrorText", { ns: "errorsText" })}
                     hiddenErrorTextProps={{ className: "govuk-visually-hidden" }}
                   />
@@ -540,57 +476,31 @@ const AddConsignmentDetailsIndex = () => {
                     <div id="commodityCode-hint" className="govuk-hint">
                       {t("addConsignmentDetailsConsignmentDescriptionHint")}
                     </div>
-                    {isCommodityCodeLocked ? (
-                      <div
-                        className={classNames("govuk-form-group govuk-!-width-full", {
-                          "govuk-form-group--error": errors?.commodityCode?.message,
-                        })}
-                      >
-                        {errors?.commodityCode?.message && (
-                          <p id="commodityCode-error" className="govuk-error-message">
-                            <span className="govuk-visually-hidden">{t("commonErrorText", { ns: "errorsText" })}</span>
-                            {commodityCodeErrorMessage}
-                          </p>
-                        )}
-                        <input
-                          id="commodityCode"
-                          name="commodityCode"
-                          type="text"
-                          className={classNames("govuk-input app-input--locked", {
-                            "govuk-input--error": errors?.commodityCode?.message,
-                          })}
-                          value={selectedCommodityCode ?? ""}
-                          aria-describedby={commodityCodeAriaDescribedBy}
-                          readOnly
-                        />
-                      </div>
-                    ) : (
-                      <AutocompleteFormField
-                        id="commodityCode"
-                        name="commodityCode"
-                        errorMessageText={commodityCodeErrorMessage}
-                        defaultValue={selectedCommodityCode ?? ""}
-                        options={commodityCodeOptions}
-                        optionsId="commodity-option"
-                        labelClassName="govuk-label"
-                        containerClassName={classNames("govuk-form-group govuk-!-width-full", {
-                          "govuk-form-group--error": errors?.commodityCode?.message,
-                        })}
-                        selectProps={{
-                          selectClassName: classNames("govuk-select govuk-!-width-full", {
-                            "govuk-select--error": errors?.commodityCode?.message,
-                          }),
-                        }}
-                        labelText={""}
-                        inputProps={{
-                          className: classNames("govuk-input", {
-                            "govuk-input--error": errors?.commodityCode?.message,
-                          }),
-                          "aria-describedby": commodityCodeAriaDescribedBy,
-                        }}
-                        onSelected={handleCommodityCodeSelected}
-                      />
-                    )}
+                    <AutocompleteFormField
+                      id="commodityCode"
+                      name="commodityCode"
+                      errorMessageText={commodityCodeErrorMessage}
+                      defaultValue={selectedCommodityCode ?? ""}
+                      options={commodityCodeOptions}
+                      optionsId="commodity-option"
+                      labelClassName="govuk-label"
+                      containerClassName={classNames("govuk-form-group govuk-!-width-full", {
+                        "govuk-form-group--error": errors?.commodityCode?.message,
+                      })}
+                      selectProps={{
+                        selectClassName: classNames("govuk-select govuk-!-width-full", {
+                          "govuk-select--error": errors?.commodityCode?.message,
+                        }),
+                      }}
+                      labelText={""}
+                      inputProps={{
+                        className: classNames("govuk-input", {
+                          "govuk-input--error": errors?.commodityCode?.message,
+                        }),
+                        "aria-describedby": commodityCodeAriaDescribedBy,
+                      }}
+                      onSelected={(value) => setSelectedCommodityCode(value)}
+                    />
                   </div>
                 </div>
                 <Details
