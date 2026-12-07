@@ -60,8 +60,14 @@ describe("Add Consignment Details: page render", () => {
 
 describe("Add Consignment Details: lock and change product description", () => {
   const editParams: ITestParams = { testCaseId: TestCaseId.PSAddConsignmentDetailsEditMode };
+  const editModeEmptyDescriptionParams: ITestParams = {
+    testCaseId: TestCaseId.PSAddConsignmentDetailsEditModeEmptyDescription,
+  };
   const submitSelectedCommodityParams: ITestParams = {
     testCaseId: TestCaseId.PSAddConsignmentDetailsEditModeSubmitSelectedCommodity,
+  };
+  const submitEmptyCommodityParams: ITestParams = {
+    testCaseId: TestCaseId.PSAddConsignmentDetailsEditModeSubmitEmptyCommodity,
   };
   const selectedCommodityLabel = "03011100 - Live ornamental freshwater fish";
 
@@ -81,7 +87,7 @@ describe("Add Consignment Details: lock and change product description", () => {
     cy.get("[data-testid=change-description-button]").should("be.visible").and("contain.text", "Change");
   });
 
-  it("Change unlocks both fields and focuses description", () => {
+  it("Change unlocks both fields, focuses description and keeps commodity options closed", () => {
     cy.visit(editPageUrl, { qs: { ...editParams } });
 
     cy.get("[data-testid=change-description-button]").click();
@@ -89,7 +95,26 @@ describe("Add Consignment Details: lock and change product description", () => {
     cy.get("#consignmentDescription").should("not.have.attr", "readonly");
     cy.get("#consignmentDescription").should("have.focus");
     cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("#commodityCode__listbox").should("not.exist");
+    cy.get(".autocomplete__menu").should("not.exist");
     cy.get("[data-testid=change-description-button]").should("not.exist");
+  });
+
+  it("keeps commodity options closed when moving focus between description and commodity code", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#consignmentDescription").click().should("have.focus");
+    cy.get("#commodityCode__listbox").should("not.exist");
+
+    cy.get("#consignmentDescription").trigger("keydown", { key: "Tab", code: "Tab", keyCode: 9, which: 9 });
+    cy.get("#commodityCode").focus().should("have.focus");
+    cy.get("#commodityCode__listbox").should("not.exist");
+
+    cy.get("#commodityCode").trigger("keydown", { key: "Tab", code: "Tab", keyCode: 9, which: 9, shiftKey: true });
+    cy.get("#consignmentDescription").focus().should("have.focus");
+    cy.get("#commodityCode__listbox").should("not.exist");
+    cy.get(".autocomplete__menu").should("not.exist");
   });
 
   it("tabbing from description to commodity code keeps both fields editable", () => {
@@ -117,12 +142,87 @@ describe("Add Consignment Details: lock and change product description", () => {
     cy.get("[data-testid=change-description-button]").should("be.visible");
   });
 
-  it("allows commodity code selection by click while unlocked and closes the listbox", () => {
+  it("keeps description editable when cleared and re-locks commodity code only", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#consignmentDescription").clear();
+    cy.get("body").click(0, 0);
+
+    cy.get("#consignmentDescription").should("not.have.attr", "readonly");
+    cy.get("#consignmentDescription").should("not.have.class", "app-input--locked");
+    cy.get("#consignmentDescription").should("have.value", "");
+
+    cy.get("#commodityCode").should("have.attr", "readonly");
+    cy.get("#commodityCode").should("have.class", "app-input--locked");
+    cy.get("[data-testid=change-description-button]").should("be.visible");
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#commodityCode").should("have.focus");
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+  });
+
+  it("keeps commodity code editable when cleared and re-locks description only", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#commodityCode").clear();
+    cy.get("body").click(0, 0);
+
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("#commodityCode").should("not.have.class", "app-input--locked");
+    cy.get("#commodityCode").should("have.value", "");
+    cy.get("#commodityCode__listbox").should("not.exist");
+
+    cy.get("#commodityCode").type("030111");
+    cy.get("#commodityCode__listbox").should("have.class", "autocomplete__menu");
+
+    cy.get("#consignmentDescription").should("have.attr", "readonly");
+    cy.get("#consignmentDescription").should("have.class", "app-input--locked");
+    cy.get("[data-testid=change-description-button]").should("be.visible");
+  });
+
+  it("keeps both fields editable and hides Change when both fields are cleared", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#consignmentDescription").clear();
+    cy.get("#commodityCode").clear();
+    cy.get("body").click(0, 0);
+
+    cy.get("#consignmentDescription").should("not.have.attr", "readonly");
+    cy.get("#consignmentDescription").should("not.have.class", "app-input--locked");
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("#commodityCode").should("not.have.class", "app-input--locked");
+    cy.get("[data-testid=change-description-button]").should("not.exist");
+  });
+
+  it("re-locks an emptied field after it is refilled and focus leaves the pair", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#commodityCode").clear();
+    cy.get("body").click(0, 0);
+
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("#commodityCode").clear().type("03011100");
+    cy.contains("#commodityCode__listbox [role='option']", selectedCommodityLabel).click();
+
+    cy.get("body").click(0, 0);
+    cy.get("#commodityCode").should("have.attr", "readonly");
+    cy.get("#commodityCode").should("have.class", "app-input--locked");
+    cy.get("[data-testid=change-description-button]").should("be.visible");
+  });
+
+  it("opens commodity options only after typing and closes after mouse selection", () => {
     cy.visit(editPageUrl, { qs: { ...editParams } });
 
     cy.get("[data-testid=change-description-button]").click();
     cy.get("#commodityCode").should("not.have.attr", "readonly");
-    cy.get("#commodityCode").clear().type("03011100");
+    cy.get("#commodityCode").focus();
+    cy.get("#commodityCode__listbox").should("not.exist");
+
+    cy.get("#commodityCode").clear().type("030111");
 
     cy.get("#commodityCode__listbox").should("have.class", "autocomplete__menu");
     cy.contains("#commodityCode__listbox [role='option']", selectedCommodityLabel).click();
@@ -157,6 +257,28 @@ describe("Add Consignment Details: lock and change product description", () => {
     cy.url().should("include", `/${baseUrl}/add-catch-details`);
   });
 
+  it("shows commodity code validation when Save and Continue is clicked after clearing", () => {
+    cy.visit(editPageUrl, { qs: { ...submitEmptyCommodityParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#commodityCode").clear();
+    cy.get("[data-testid=save-and-continue]").click();
+
+    cy.contains("h2", /^Error:There is a problem$/).should("be.visible");
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("#commodityCode").should("have.value", "");
+  });
+
+  it("redirects to dashboard when Save as draft is clicked after clearing commodity code", () => {
+    cy.visit(editPageUrl, { qs: { ...submitEmptyCommodityParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#commodityCode").clear();
+    cy.get("[data-testid=save-draft-button]").click();
+
+    cy.url().should("include", "/create-processing-statement/processing-statements");
+  });
+
   it("keeps both fields editable in add mode and hides Change", () => {
     cy.visit(pageUrl, { qs: { testCaseId: TestCaseId.PSAddConsignmentDetails } });
 
@@ -165,8 +287,34 @@ describe("Add Consignment Details: lock and change product description", () => {
     cy.get("[data-testid=change-description-button]").should("not.exist");
   });
 
-  it("renders the Welsh Change button", () => {
+  it("does not open commodity options when description is focused in add mode", () => {
+    cy.visit(pageUrl, { qs: { testCaseId: TestCaseId.PSAddConsignmentDetails } });
+
+    cy.get("#consignmentDescription").click().should("have.focus");
+    cy.get("#commodityCode__listbox").should("not.exist");
+    cy.get(".autocomplete__menu").should("not.exist");
+  });
+
+  it("keeps empty fields editable on initial edit load", () => {
+    cy.visit(editPageUrl, { qs: { ...editModeEmptyDescriptionParams } });
+
+    cy.get("#consignmentDescription").should("not.have.attr", "readonly");
+    cy.get("#consignmentDescription").should("not.have.class", "app-input--locked");
+    cy.get("#consignmentDescription").should("have.value", "");
+
+    cy.get("#commodityCode").should("have.attr", "readonly");
+    cy.get("#commodityCode").should("have.class", "app-input--locked");
+    cy.get("[data-testid=change-description-button]").should("be.visible").and("contain.text", "Change");
+  });
+
+  it("renders the Welsh Change button when any field is locked", () => {
     cy.visit(editPageUrl, { qs: { ...editParams, lng: "cy" } });
+    cy.get("[data-testid=change-description-button]").should("contain.text", "Newid");
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#consignmentDescription").clear();
+    cy.get("body").click(0, 0);
+
     cy.get("[data-testid=change-description-button]").should("contain.text", "Newid");
   });
 });

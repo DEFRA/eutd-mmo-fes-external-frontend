@@ -1,0 +1,17 @@
+{
+  "schema": "ai-attribution-file/2",
+  "path": "tests/msw/handlers/addConsignmentDetailsHandler.ts",
+  "added": 61,
+  "counts": {
+    "aiCompletion": 0,
+    "aiChat": 0,
+    "aiAgent": 0,
+    "aiModified": 0,
+    "pasted": 0,
+    "typed": 0,
+    "untracked": 61
+  },
+  "ranges": {
+    "untracked": "20,23-28,54-63,96-108,110,112-123,125,127-137,139-144"
+  }
+}
