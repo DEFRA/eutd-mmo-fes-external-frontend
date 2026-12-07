@@ -17,8 +17,15 @@ import {
   SPECIES_URL,
 } from "~/urls.server";
 let counter = 0;
+let emptyCommoditySubmitCounter = 0;
 const selectedCommodityCode = "03011100";
 const selectedCommodityProductId = "GBR-2023-PS-2305703F5-012345678";
+const processingStatementWithEmptyDescription = {
+  ...processingStatementWithProducts,
+  products: processingStatementWithProducts.products.map((product) =>
+    product.id === selectedCommodityProductId ? { ...product, description: "" } : product
+  ),
+};
 const addConsignmentDetailsHandler: ITestHandler = {
   [TestCaseId.PSAddConsignmentDetails]: () => [
     rest.get(SPECIES_URL, (req, res, ctx) => res(ctx.json(species))),
@@ -39,6 +46,16 @@ const addConsignmentDetailsHandler: ITestHandler = {
     rest.get(GET_PROCESSING_STATEMENT, (req, res, ctx) => res(ctx.json(processingStatementWithProducts))),
     rest.post(mockSaveAndValidateDocument("processingStatement"), (req, res, ctx) =>
       res(ctx.json(processingStatementWithProducts))
+    ),
+    rest.get(getProgressUrl("processingStatement"), (req, res, ctx) => res(ctx.json(psProgressIncomplete))),
+    rest.get(mockGetAllDocumentsUrl, (req, res, ctx) => res(ctx.json(psDocument))),
+    rest.get(mockGetProgress, (req, res, ctx) => res(ctx.json(psProgressIncomplete))),
+  ],
+  [TestCaseId.PSAddConsignmentDetailsEditModeEmptyDescription]: () => [
+    rest.get(SPECIES_URL, (req, res, ctx) => res(ctx.json(species))),
+    rest.get(GET_PROCESSING_STATEMENT, (req, res, ctx) => res(ctx.json(processingStatementWithEmptyDescription))),
+    rest.post(mockSaveAndValidateDocument("processingStatement"), (req, res, ctx) =>
+      res(ctx.json(processingStatementWithEmptyDescription))
     ),
     rest.get(getProgressUrl("processingStatement"), (req, res, ctx) => res(ctx.json(psProgressIncomplete))),
     rest.get(mockGetAllDocumentsUrl, (req, res, ctx) => res(ctx.json(psDocument))),
@@ -71,6 +88,55 @@ const addConsignmentDetailsHandler: ITestHandler = {
           },
         })
       );
+    }),
+    rest.get(getProgressUrl("processingStatement"), (req, res, ctx) => res(ctx.json(psProgressIncomplete))),
+    rest.get(mockGetAllDocumentsUrl, (req, res, ctx) => res(ctx.json(psDocument))),
+    rest.get(mockGetProgress, (req, res, ctx) => res(ctx.json(psProgressIncomplete))),
+  ],
+  [TestCaseId.PSAddConsignmentDetailsEditModeSubmitEmptyCommodity]: () => [
+    rest.get(SPECIES_URL, (req, res, ctx) => res(ctx.json(species))),
+    rest.get(GET_PROCESSING_STATEMENT, (req, res, ctx) => {
+      emptyCommoditySubmitCounter = 0;
+      return res(ctx.json(processingStatementWithProducts));
+    }),
+    rest.post(mockSaveAndValidateDocument("processingStatement"), async (req, res, ctx) => {
+      const requestBody = (await req.json()) as {
+        products?: Array<{
+          id?: string;
+          commodityCode?: string;
+        }>;
+      };
+
+      const updatedProduct = requestBody?.products?.find((product) => product.id === selectedCommodityProductId);
+
+      if (updatedProduct?.commodityCode !== "") {
+        return res(
+          ctx.status(400),
+          ctx.json({
+            errors: {
+              commodityCode: {
+                message: "commonCommodityCodeError",
+              },
+            },
+          })
+        );
+      }
+
+      emptyCommoditySubmitCounter += 1;
+
+      if (emptyCommoditySubmitCounter === 1) {
+        return res(
+          ctx.json({
+            errors: {
+              commodityCode: {
+                message: "commonCommodityCodeError",
+              },
+            },
+          })
+        );
+      }
+
+      return res(ctx.json(processingStatementWithProducts));
     }),
     rest.get(getProgressUrl("processingStatement"), (req, res, ctx) => res(ctx.json(psProgressIncomplete))),
     rest.get(mockGetAllDocumentsUrl, (req, res, ctx) => res(ctx.json(psDocument))),
