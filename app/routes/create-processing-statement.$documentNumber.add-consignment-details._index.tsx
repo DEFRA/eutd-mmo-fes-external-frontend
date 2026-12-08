@@ -520,16 +520,28 @@ const AddConsignmentDetailsIndex = () => {
               </div>
             </div>
             {isEditing && (
-              <Button
-                id="remove-product"
-                label={t("addConsignmentDetailsRemoveProduct")}
-                className="govuk-button govuk-button--secondary"
-                type={BUTTON_TYPE.SUBMIT}
-                data-module="govuk-button"
-                name="_action"
-                value="remove"
-                data-testid="remove-product-button"
-              />
+              <>
+                {/* Keep Enter key implicit submit bound to Save and Continue instead of Remove. */}
+                <button
+                  type="submit"
+                  name="_action"
+                  value="saveAndContinue"
+                  hidden
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  data-testid="default-submit-button"
+                />
+                <Button
+                  id="remove-product"
+                  label={t("addConsignmentDetailsRemoveProduct")}
+                  className="govuk-button govuk-button--secondary"
+                  type={BUTTON_TYPE.SUBMIT}
+                  data-module="govuk-button"
+                  name="_action"
+                  value="remove"
+                  data-testid="remove-product-button"
+                />
+              </>
             )}
             <ButtonGroup />
             <input type="hidden" name="nextUri" value={nextUri ?? ""} />

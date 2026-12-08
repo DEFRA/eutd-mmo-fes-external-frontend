@@ -207,6 +207,31 @@ describe("Add Consignment Details: save and continue", () => {
     cy.url().should("include", `/${baseUrl}/add-catch-details`);
   });
 
+  it("should submit save and continue when Enter is pressed in commodity code in edit mode", () => {
+    const testParams: ITestParams = {
+      testCaseId: TestCaseId.PSAddConsignmentDetailsEditMode,
+    };
+
+    cy.visit(editPageUrl, { qs: { ...testParams } });
+    cy.get("#commodityCode").type("{enter}");
+
+    cy.url().should("include", `/${baseUrl}/add-catch-details`);
+    cy.url().should("not.include", `/${baseUrl}/remove-product`);
+  });
+
+  it("should submit save and continue when Enter is pressed in unlocked description in edit mode", () => {
+    const testParams: ITestParams = {
+      testCaseId: TestCaseId.PSAddConsignmentDetailsEditMode,
+    };
+
+    cy.visit(editPageUrl, { qs: { ...testParams } });
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#consignmentDescription").type("{enter}");
+
+    cy.url().should("include", `/${baseUrl}/add-catch-details`);
+    cy.url().should("not.include", `/${baseUrl}/remove-product`);
+  });
+
   it("should redirect to remove product page when remove is clicked in edit mode", () => {
     const testParams: ITestParams = {
       testCaseId: TestCaseId.PSAddConsignmentDetailsEditMode,
