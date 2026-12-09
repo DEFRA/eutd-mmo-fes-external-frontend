@@ -275,6 +275,8 @@ describe("PS: add processing plant - save and continue button", () => {
 
     cy.get("[data-testid='manual-entry-button']").click();
     cy.location("pathname").should("eq", `/create-processing-statement/${documentNumber}/add-processing-plant-address`);
+    // The redirect drops disableScripts, so this page hydrates; typing before that resets the inputs.
+    cy.waitForHydration();
 
     cy.findByText(/^Enter the address manually$/).click();
     cy.get("#buildingNumber").type("22");
