@@ -11,6 +11,39 @@
   display: none;
 }
 
+/* Placeholder for a control React only renders after hydration, so JS users see it from first paint. */
+.app-show-when-js {
+  display: none;
+}
+
+[data-js="enabled"] .app-show-when-js {
+  display: inline-block;
+}
+
+.app-show-block-when-js {
+  display: none;
+}
+
+[data-js="enabled"] .app-show-block-when-js {
+  display: block;
+}
+
+/* The no-JS fallback input is full width; the autocomplete it becomes is half width. */
+[data-js="enabled"] .app-width-one-half-when-js {
+  width: 50%;
+}
+
+/* Hydrated radios have a conditional sibling after each item, so the last item keeps its bottom margin. */
+html[data-js="enabled"]:not([data-hydrated]) .app-entry-document-radios .govuk-radios__item:last-child {
+  margin-bottom: 10px;
+}
+
+/* Before hydration the tab group renders every panel stacked; once hydrated only the active panel
+   is rendered. Hide the inactive panels until then so the layout does not jump. */
+html[data-js="enabled"]:not([data-hydrated]) #productTabs .govuk-tabs__panel ~ .govuk-tabs__panel {
+  display: none;
+}
+
 html,
 body {
   overflow-x: hidden;
@@ -47,4 +80,27 @@ body {
 .govuk-link--no-visited-state:active,
 .govuk-link--no-visited-state:focus {
   color: #0b0c0c;
+}
+
+.app-input-with-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.app-input-with-action .govuk-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-input-with-action .govuk-button {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.app-input--locked {
+  background-color: #f3f2f1;
+  border-color: #505a5f;
+  cursor: default;
+  caret-color: transparent;
 }

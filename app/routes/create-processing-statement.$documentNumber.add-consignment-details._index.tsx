@@ -1,5 +1,5 @@
-import * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Details, FormInput, ErrorPosition, Button, BUTTON_TYPE } from "@capgeminiuk/dcx-react-library";
 import { redirect, useActionData, useLoaderData, type LoaderFunction, type ActionFunction } from "react-router";
 
@@ -46,11 +46,12 @@ type loaderConsignmentDetails = {
   lang?: string;
   commodityCodes: LabelAndValue[];
   productDescriptionMaxLength: number;
-  isEditing?: boolean;
+  isEditing: boolean;
   csrf: string;
 };
 
 const normaliseWhitespace = (value: string): string => value.replaceAll(/\s+/g, " ").trim();
+const isValueEmpty = (value?: string): boolean => normaliseWhitespace(value ?? "") === "";
 
 // AutocompleteFormField submits the raw label string (e.g. &gt;) but the API returns unencoded (>); decode before comparing.
 const decodeHtmlEntities = (value: string): string =>
@@ -73,6 +74,9 @@ const resolveCommodityCodeFromInput = (value: string, commodities: CodeAndDescri
 
   return selectedCommodity?.code ?? "";
 };
+
+const getCommodityCodeLabel = (commodityCodes: LabelAndValue[], currentCommodityCode?: string): string =>
+  commodityCodes.find((autoCompleteOption) => autoCompleteOption.value === currentCommodityCode)?.label ?? "";
 
 // Helper to build valid product data, clearing any fields that failed validation
 const getValidProductData = async (
@@ -203,10 +207,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
           }))
         : [],
       productDescriptionMaxLength,
-      isEditing:
-        currentProductDescription !== undefined &&
-        !isEmpty(currentProductDescription.description) &&
-        !isEmpty(currentProductDescription.commodityCode),
+      isEditing: currentProductDescription !== undefined,
       csrf,
     },
     session
@@ -258,7 +259,11 @@ export const action: ActionFunction = async ({ request, params }): Promise<Respo
       return validationResponse;
     }
 
-    return redirect(`/create-processing-statement/${documentNumber}/add-catch-details/${productId}`);
+    const redirectUrl = isEmpty(nextUri)
+      ? `/create-processing-statement/${documentNumber}/add-catch-details/${productId}`
+      : nextUri;
+
+    return redirect(redirectUrl);
   }
 
   if (isDraft) {
@@ -313,18 +318,36 @@ const AddConsignmentDetailsIndex = () => {
   const actionData = useActionData<{ errors?: any }>() ?? {};
   const { errors = {} } = actionData;
   const [selectedCommodityCode, setSelectedCommodityCode] = useState<string | undefined>(
-    commodityCodes.find((autoCompleteOption) => autoCompleteOption.value === commodityCode)?.label ?? ""
+    getCommodityCodeLabel(commodityCodes, commodityCode)
   );
   const [currentProductDescription, setCurrentProductDescription] = useState<string | undefined>(description ?? "");
+  const descriptionInputRef = useRef<HTMLInputElement>(null);
+  const [isDescriptionUnlocked, setIsDescriptionUnlocked] = useState(false);
+  const hasValidationErrors = !isEmpty(errors);
+  const hasDescriptionError = !isEmpty(errors?.consignmentDescription);
+  const hasDescriptionValue = !isValueEmpty(currentProductDescription);
+
+  const isDescriptionLocked =
+    isHydrated && isEditing && hasDescriptionValue && !hasDescriptionError && !isDescriptionUnlocked;
+  const commodityCodeLabels = commodityCodes.map(({ label }) => label);
+  const commodityCodeOptions = isHydrated ? commodityCodeLabels : ["", ...commodityCodeLabels];
+  const commodityCodeErrorMessage = errors?.commodityCode?.message
+    ? t(errors?.commodityCode?.message, { ns: "errorsText" })
+    : "";
+  const commodityCodeAriaDescribedBy = errors?.commodityCode?.message ? "commodityCode-error" : "commodityCode-hint";
+
+  const handleChangeDescription = () => {
+    // Flush so readOnly is cleared before focusing; otherwise mobile browsers do not open the keyboard.
+    flushSync(() => setIsDescriptionUnlocked(true));
+    descriptionInputRef.current?.focus();
+  };
 
   useEffect(() => {
-    if (isEmpty(errors) && lang === null) {
+    if (!hasValidationErrors && lang === null) {
       setCurrentProductDescription(description ?? "");
-      setSelectedCommodityCode(
-        commodityCodes.find((autoCompleteOption) => autoCompleteOption.value === commodityCode)?.label ?? ""
-      );
+      setSelectedCommodityCode(getCommodityCodeLabel(commodityCodes, commodityCode));
     }
-  }, [description, commodityCodes]);
+  }, [description, commodityCode, commodityCodes, hasValidationErrors, lang]);
 
   useEffect(() => {
     if (!isEmpty(errors)) {
@@ -381,76 +404,105 @@ const AddConsignmentDetailsIndex = () => {
           >
             <div className="govuk-grid-row">
               <div className="govuk-grid-column-two-thirds">
-                <div
-                  className={
-                    isEmpty(errors?.consignmentDescription)
-                      ? "govuk-form-group"
-                      : "govuk-form-group govuk-form-group--error"
-                  }
-                >
+                <div>
                   <FormInput
-                    containerClassName="govuk-form-group govuk-label--s"
+                    containerClassName={
+                      isEmpty(errors?.consignmentDescription)
+                        ? "govuk-form-group govuk-label--s"
+                        : "govuk-form-group govuk-form-group--error govuk-label--s"
+                    }
                     label={t("addConsignmentDetailsConsignmentDescriptionHeader")}
                     name="consignmentDescription"
                     type="text"
                     inputProps={{
                       id: "consignmentDescription",
-                      "aria-describedby": "hint-consignmentDescription",
+                      "aria-describedby": isEmpty(errors?.consignmentDescription)
+                        ? "hint-consignmentDescription"
+                        : "error-consignmentDescription",
+                      readOnly: isDescriptionLocked,
+                      ref: descriptionInputRef,
                     }}
                     value={currentProductDescription ?? description}
                     data-testid="consignmentDescription"
-                    inputClassName={
-                      isEmpty(errors?.consignmentDescription) ? "govuk-input" : "govuk-input govuk-input--error"
-                    }
+                    inputClassName={classNames("govuk-input", {
+                      "govuk-input--error": !isEmpty(errors?.consignmentDescription),
+                      "app-input--locked": isDescriptionLocked,
+                    })}
+                    inputDivProps={{ className: "app-input-with-action" }}
+                    suffix={{
+                      properties: {},
+                      content: isDescriptionLocked ? (
+                        <button
+                          id="change-description"
+                          type="button"
+                          className="govuk-button govuk-button--secondary"
+                          data-module="govuk-button"
+                          data-testid="change-description-button"
+                          onClick={handleChangeDescription}
+                        >
+                          {t("commonChangeLink", { ns: "common" })}
+                          <span className="govuk-visually-hidden">
+                            {t("addConsignmentDetailsConsignmentDescriptionHeader").toLowerCase()}
+                          </span>
+                        </button>
+                      ) : undefined,
+                    }}
                     hint={{
                       id: "hint-consignmentDescription",
                       position: "above",
                       text: t("addConsignmentDetailsConsignmentPageHint", { journeyText: t("processingStatement") }),
                       className: "govuk-hint",
                     }}
-                    errorProps={{ className: isEmpty(errors?.consignmentDescription) ? "" : "govuk-error-message" }}
+                    errorProps={{
+                      id: "error-consignmentDescription",
+                      className: isEmpty(errors?.consignmentDescription) ? "" : "govuk-error-message",
+                    }}
                     staticErrorMessage={t(errors?.consignmentDescription?.message, { ns: "errorsText" })}
-                    errorPosition={ErrorPosition.AFTER_LABEL}
+                    errorPosition={ErrorPosition.AFTER_HINT}
                     containerClassNameError={isEmpty(errors?.consignmentDescription) ? "" : "govuk-form-group--error"}
                     onChange={(e) => setCurrentProductDescription(e.currentTarget.value)}
+                    onBlur={() => setIsDescriptionUnlocked(false)}
                     hiddenErrorText={t("commonErrorText", { ns: "errorsText" })}
                     hiddenErrorTextProps={{ className: "govuk-visually-hidden" }}
                   />
-                  <label className="govuk-label govuk-label--s" htmlFor="commodityCode">
-                    {t("commonCommodityCodeLabel", { ns: "common" })}
-                  </label>
-                  <div id="commodityCode-hint" className="govuk-hint">
-                    {t("addConsignmentDetailsConsignmentDescriptionHint")}
-                  </div>
-                  <AutocompleteFormField
-                    id="commodityCode"
-                    name="commodityCode"
-                    errorMessageText={t(errors?.commodityCode?.message, { ns: "errorsText" })}
-                    defaultValue={selectedCommodityCode ?? ""}
-                    options={
-                      isHydrated
-                        ? commodityCodes.map(({ label }) => label)
-                        : ["", ...commodityCodes.map(({ label }) => label)]
-                    }
-                    optionsId="commodity-option"
-                    labelClassName="govuk-label"
-                    containerClassName={classNames("govuk-form-group govuk-!-width-full", {
+                  <div
+                    className={classNames("govuk-form-group govuk-!-width-full", {
                       "govuk-form-group--error": errors?.commodityCode?.message,
                     })}
-                    selectProps={{
-                      selectClassName: classNames("govuk-select govuk-!-width-full", {
-                        "govuk-select--error": errors?.commodityCode?.message,
-                      }),
-                    }}
-                    labelText={""}
-                    inputProps={{
-                      className: classNames("govuk-input", {
-                        "govuk-input--error": errors?.commodityCode?.message,
-                      }),
-                      "aria-describedby": "commodityCode-hint",
-                    }}
-                    onSelected={(value) => setSelectedCommodityCode(value)}
-                  />
+                  >
+                    <label className="govuk-label govuk-label--s" htmlFor="commodityCode">
+                      {t("commonCommodityCodeLabel", { ns: "common" })}
+                    </label>
+                    <div id="commodityCode-hint" className="govuk-hint">
+                      {t("addConsignmentDetailsConsignmentDescriptionHint")}
+                    </div>
+                    <AutocompleteFormField
+                      id="commodityCode"
+                      name="commodityCode"
+                      errorId="commodityCode-error"
+                      errorMessageText={commodityCodeErrorMessage}
+                      defaultValue={selectedCommodityCode ?? ""}
+                      options={commodityCodeOptions}
+                      optionsId="commodity-option"
+                      labelClassName="govuk-label"
+                      containerClassName={classNames("govuk-form-group govuk-!-width-full", {
+                        "govuk-form-group--error": errors?.commodityCode?.message,
+                      })}
+                      selectProps={{
+                        selectClassName: classNames("govuk-select govuk-!-width-full", {
+                          "govuk-select--error": errors?.commodityCode?.message,
+                        }),
+                      }}
+                      labelText={""}
+                      inputProps={{
+                        className: classNames("govuk-input", {
+                          "govuk-input--error": errors?.commodityCode?.message,
+                        }),
+                        "aria-describedby": commodityCodeAriaDescribedBy,
+                      }}
+                      onSelected={(value) => setSelectedCommodityCode(value)}
+                    />
+                  </div>
                 </div>
                 <Details
                   summary={t("addConsignmentDetailsConsignmentHelpTitle")}
@@ -468,16 +520,28 @@ const AddConsignmentDetailsIndex = () => {
               </div>
             </div>
             {isEditing && (
-              <Button
-                id="remove-product"
-                label={t("addConsignmentDetailsRemoveProduct")}
-                className="govuk-button govuk-button--secondary"
-                type={BUTTON_TYPE.SUBMIT}
-                data-module="govuk-button"
-                name="_action"
-                value="remove"
-                data-testid="remove-product-button"
-              />
+              <>
+                {/* Keep Enter key implicit submit bound to Save and Continue instead of Remove. */}
+                <button
+                  type="submit"
+                  name="_action"
+                  value="saveAndContinue"
+                  hidden
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  data-testid="default-submit-button"
+                />
+                <Button
+                  id="remove-product"
+                  label={t("addConsignmentDetailsRemoveProduct")}
+                  className="govuk-button govuk-button--secondary"
+                  type={BUTTON_TYPE.SUBMIT}
+                  data-module="govuk-button"
+                  name="_action"
+                  value="remove"
+                  data-testid="remove-product-button"
+                />
+              </>
             )}
             <ButtonGroup />
             <input type="hidden" name="nextUri" value={nextUri ?? ""} />
