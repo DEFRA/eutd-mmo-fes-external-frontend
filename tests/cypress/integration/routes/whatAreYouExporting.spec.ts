@@ -78,7 +78,7 @@ describe("What are you exporting page", () => {
 
   it("should render a back link to add-exporter-details for non-CSV upload", () => {
     cy.findByRole("link", { name: "Back" }).click();
-    cy.url().should("eq", `http://localhost:3000${documentUrl}/add-exporter-details`);
+    cy.url().should("eq", `${Cypress.config("baseUrl")}${documentUrl}/add-exporter-details`);
   });
 
   it("should render the insert text", () => {
@@ -499,7 +499,7 @@ describe("What are you exporting page: CSV upload journey back button", () => {
     cy.visit(productsUrl, { qs: { ...testParams } });
     cy.waitForHydration();
     cy.findByRole("link", { name: "Back" }).click();
-    cy.url().should("eq", `http://localhost:3000${documentUrl}/upload-file`);
+    cy.url().should("eq", `${Cypress.config("baseUrl")}${documentUrl}/upload-file`);
   });
 });
 

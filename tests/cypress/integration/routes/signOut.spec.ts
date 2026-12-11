@@ -35,7 +35,7 @@ describe("Sign Out Page", () => {
       followRedirect: false,
     }).then((response) => {
       expect(response.status).to.equal(302);
-      expect(response.redirectedToUrl).to.equal("http://localhost:3000/");
+      expect(response.redirectedToUrl).to.equal(`${Cypress.config("baseUrl")}/`);
     });
   });
 

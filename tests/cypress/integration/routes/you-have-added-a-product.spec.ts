@@ -83,7 +83,7 @@ describe("SD: you-have-added-product page", () => {
     cy.contains("button", "Edit").click();
     cy.url().should(
       "eq",
-      "http://localhost:3000/create-non-manipulation-document/GBR-2022-SD-F71D98A30/add-product-to-this-consignment/0?backThroughProducts=true"
+      `${Cypress.config("baseUrl")}/create-non-manipulation-document/GBR-2022-SD-F71D98A30/add-product-to-this-consignment/0?backThroughProducts=true`
     );
   });
 
