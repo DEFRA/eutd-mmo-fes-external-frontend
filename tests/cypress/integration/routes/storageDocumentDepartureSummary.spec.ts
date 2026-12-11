@@ -109,7 +109,7 @@ describe("Storage document departure summary: rendering", () => {
     cy.findByRole("link", { name: "Back" }).click();
     cy.url().should(
       "eq",
-      `http://localhost:3000/create-non-manipulation-document/${documentNumber}/add-transportation-details-plane`
+      `${Cypress.config("baseUrl")}/create-non-manipulation-document/${documentNumber}/add-transportation-details-plane`
     );
   });
 
