@@ -1617,26 +1617,8 @@ describe("PS - scenario 1 - Change product details", () => {
     // Click Save and continue without making changes
     cy.get('button[type="submit"]').contains("Save and continue").click();
 
-    // Should be navigated to add-catch-details page
-    cy.url().should("include", "/add-catch-details");
-
-    // Don't fill in the form - catch data is already present from existing product
-    // Just click Save and continue to proceed
-    cy.get('button[type="submit"]').contains("Save and continue").click();
-
-    // Should be navigated to catch-added page
-    cy.url().should("include", "/catch-added");
-
-    // Verify "No" is selected for adding another species
-    cy.get('input[name="addAnotherCatch"][value="No"]').should("not.be.checked");
-
-    // Click Save and continue
-    cy.get('button[type="submit"]').contains("Save and continue").click();
-
     // Should be redirected back to check-your-information
-    cy.url().should("include", "/add-processing-plant");
-    cy.url().should("not.include", "nextUri");
-    cy.url().should("not.include", "/check-your-information");
+    cy.url().should("include", "/check-your-information");
   });
 });
 

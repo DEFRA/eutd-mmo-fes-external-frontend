@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { AutocompleteFormField, ErrorMessage } from "~/components";
 import { SpeciesDetails } from "./speciesDetails";
-import { Button, BUTTON_TYPE, Details, FormCheckbox } from "@capgeminiuk/dcx-react-library";
+import { Button, BUTTON_TYPE, Details, FormCheckbox, FormSelect } from "@capgeminiuk/dcx-react-library";
 import isEmpty from "lodash/isEmpty";
 import type { LabelAndValue, Species } from "~/types";
 import { useTranslation } from "react-i18next";
@@ -85,6 +85,14 @@ export const AddProductsComponent = ({
   const selectedStateNOjs = getValue(getSelectedState, selectedState);
   const selectedPresentationNojs = getValue(getSelectedPresentation, selectedPresentation);
 
+  const speciesOptions = ["", ...(species ?? []).map((s: Species) => `${s.faoName} (${s.faoCode})`)];
+  const speciesSelectClassName = classNames("govuk-select govuk-!-width-full", {
+    "govuk-select--error": errors?.species?.message,
+  });
+  const speciesInputClassName = classNames("govuk-input", {
+    "govuk-input--error": errors?.species?.message,
+  });
+
   return (
     <>
       <div id="0">
@@ -98,21 +106,43 @@ export const AddProductsComponent = ({
             name="species"
             errorMessageText={t(errors?.species?.message, { ns: "errorsText" })}
             defaultValue={commonSpeciesNojs}
-            options={isHydrated ? species : ["", ...species.map((s: Species) => `${s.faoName} (${s.faoCode})`)]}
+            options={isHydrated ? species : speciesOptions}
             optionsId="species-option"
             labelClassName="govuk-label govuk-!-font-weight-bold"
             labelText={t("ccFavouritesPageFormCommonNameField").replace(/<[^>]*>/g, "")}
             hintText={t("ccSpeciesBlockHintText")}
             containerClassName=""
             selectProps={{
-              selectClassName: classNames("govuk-select govuk-!-width-full", {
-                "govuk-select--error": errors?.species?.message,
-              }),
+              selectClassName: speciesSelectClassName,
             }}
+            // Before hydration users with JS get an inert input that looks like the autocomplete, so the native
+            // dropdown can't be opened and then vanish on hydration. The select stays in the DOM for no-JS users.
+            customNonJSComp={
+              <>
+                <div className="app-hide-when-js">
+                  <FormSelect
+                    name="species"
+                    id="species"
+                    options={speciesOptions}
+                    defaultValue={commonSpeciesNojs}
+                    selectClassName={speciesSelectClassName}
+                  />
+                </div>
+                <div className="app-show-block-when-js">
+                  <input
+                    className={speciesInputClassName}
+                    type="text"
+                    readOnly
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    defaultValue={commonSpeciesNojs}
+                    data-testid="species-placeholder"
+                  />
+                </div>
+              </>
+            }
             inputProps={{
-              className: classNames("govuk-input", {
-                "govuk-input--error": errors?.species?.message,
-              }),
+              className: speciesInputClassName,
               "aria-describedby": "species-hint",
             }}
             onSelected={handleSpeciesSelection}
@@ -127,7 +157,7 @@ export const AddProductsComponent = ({
           <Button
             label={isEdit ? t("ccUpdateSpeciesButton") : t("ccAddSpeciesButton")}
             type={BUTTON_TYPE.SUBMIT}
-            className="govuk-button govuk-button--primary"
+            className="govuk-button govuk-button--primary app-hide-when-js"
             data-module="govuk-button"
             name="_action"
             // @ts-ignore
@@ -146,7 +176,7 @@ export const AddProductsComponent = ({
           <label className="govuk-label govuk-!-font-weight-bold" htmlFor="state" id="state-label">
             {t("ccFavouritesPageProductTableRowState")}
           </label>
-          {!isHydrated && <div className="govuk-hint">{t("ccAddStateHint")}</div>}{" "}
+          {!isHydrated && <div className="govuk-hint app-hide-when-js">{t("ccAddStateHint")}</div>}{" "}
           <select
             name="state"
             id="state"
@@ -166,7 +196,7 @@ export const AddProductsComponent = ({
           <Button
             label={isEdit ? t("ccUpdateStateButton") : t("ccAddStateButton")}
             type={BUTTON_TYPE.SUBMIT}
-            className="govuk-button govuk-button--primary"
+            className="govuk-button govuk-button--primary app-hide-when-js"
             data-module="govuk-button"
             name="_action"
             // @ts-ignore
@@ -187,7 +217,7 @@ export const AddProductsComponent = ({
           <label className="govuk-label govuk-!-font-weight-bold" htmlFor="presentation" id="presentation-label">
             {t("ccFavouritesPageProductTableRowPresentation")}
           </label>
-          {!isHydrated && <div className="govuk-hint">{t("ccAddPresentationHint")}</div>}
+          {!isHydrated && <div className="govuk-hint app-hide-when-js">{t("ccAddPresentationHint")}</div>}
           <select
             name="presentation"
             id="presentation"
@@ -208,7 +238,7 @@ export const AddProductsComponent = ({
           <Button
             label={isEdit ? t("ccUpdatePresentationButton") : t("ccAddPresentationButton")}
             type={BUTTON_TYPE.SUBMIT}
-            className="govuk-button govuk-button--primary"
+            className="govuk-button govuk-button--primary app-hide-when-js"
             data-module="govuk-button"
             name="_action"
             // @ts-ignore
@@ -229,7 +259,7 @@ export const AddProductsComponent = ({
           <label className="govuk-label govuk-!-font-weight-bold" htmlFor="commodity_code" id="commoditycode-label">
             {t("ccFavouritesPageFormCommodityCodeField")}
           </label>
-          {!isHydrated && <div className="govuk-hint">{t("ccAddCommodityHint")}</div>}
+          {!isHydrated && <div className="govuk-hint app-hide-when-js">{t("ccAddCommodityHint")}</div>}
           <select
             name="commodityCode"
             id="commodity_code"

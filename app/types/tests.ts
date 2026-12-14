@@ -119,6 +119,9 @@ export enum TestCaseId {
 
   PSAddConsignmentDetails = "psAddConsignmentDetails",
   PSAddConsignmentDetailsEditMode = "psAddConsignmentDetailsEditMode",
+  PSAddConsignmentDetailsEditModeEmptyDescription = "psAddConsignmentDetailsEditModeEmptyDescription",
+  PSAddConsignmentDetailsEditModeSubmitSelectedCommodity = "psAddConsignmentDetailsEditModeSubmitSelectedCommodity",
+  PSAddConsignmentDetailsEditModeSubmitEmptyCommodity = "psAddConsignmentDetailsEditModeSubmitEmptyCommodity",
   PSAddConsignmentDetailsWithProducts = "psAddConsignmentDetailsWithProducts",
   PSAddConsignmentDetailsWithProductsUnauthorized = "PSAddConsignmentDetailsWithProductsUnauthorized",
   PSPostAddConsignmentDetails = "psPostAddConsignmentDetails",

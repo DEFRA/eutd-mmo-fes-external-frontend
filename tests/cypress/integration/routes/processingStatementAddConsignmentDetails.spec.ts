@@ -58,6 +58,104 @@ describe("Add Consignment Details: page render", () => {
   });
 });
 
+describe("Add Consignment Details: lock and change product description", () => {
+  const editParams: ITestParams = { testCaseId: TestCaseId.PSAddConsignmentDetailsEditMode };
+  const editModeEmptyDescriptionParams: ITestParams = {
+    testCaseId: TestCaseId.PSAddConsignmentDetailsEditModeEmptyDescription,
+  };
+
+  it("locks description by default in edit mode and keeps commodity code editable", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("#consignmentDescription").should("have.attr", "readonly");
+    cy.get("#consignmentDescription").should("have.value", "Herring fillets and Atlantic cod fishcakes");
+    cy.get("#consignmentDescription").should("have.class", "app-input--locked");
+
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("#commodityCode").should("have.value", "03026929 - Fresh or chilled fish, n.e.s.");
+    cy.get("#commodityCode__listbox").should("not.exist");
+    cy.contains("No results found").should("not.exist");
+
+    cy.get("[data-testid=change-description-button]").should("be.visible").and("contain.text", "Change");
+  });
+
+  it("Change unlocks description, focuses it and hides Change", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+
+    cy.get("#consignmentDescription").should("not.have.attr", "readonly");
+    cy.get("#consignmentDescription").should("have.focus");
+    cy.get("[data-testid=change-description-button]").should("not.exist");
+  });
+
+  it("re-locks description when focus leaves the field", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("body").click(0, 0);
+
+    cy.get("#consignmentDescription").should("have.attr", "readonly");
+    cy.get("#consignmentDescription").should("have.class", "app-input--locked");
+    cy.get("[data-testid=change-description-button]").should("be.visible");
+  });
+
+  it("keeps description editable when cleared and keeps Change hidden", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams } });
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#consignmentDescription").clear();
+    cy.get("body").click(0, 0);
+
+    cy.get("#consignmentDescription").should("not.have.attr", "readonly");
+    cy.get("#consignmentDescription").should("not.have.class", "app-input--locked");
+    cy.get("#consignmentDescription").should("have.value", "");
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("[data-testid=change-description-button]").should("not.exist");
+  });
+
+  it("keeps both fields editable in add mode and hides Change", () => {
+    cy.visit(pageUrl, { qs: { testCaseId: TestCaseId.PSAddConsignmentDetails } });
+
+    cy.get("#consignmentDescription").should("not.have.attr", "readonly");
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("[data-testid=change-description-button]").should("not.exist");
+  });
+
+  it("does not open commodity options when description is focused in add mode", () => {
+    cy.visit(pageUrl, { qs: { testCaseId: TestCaseId.PSAddConsignmentDetails } });
+
+    cy.get("#consignmentDescription").click().should("have.focus");
+    cy.get("#commodityCode__listbox").should("not.exist");
+    cy.get(".autocomplete__menu").should("not.exist");
+  });
+
+  it("keeps empty fields editable on initial edit load", () => {
+    cy.visit(editPageUrl, { qs: { ...editModeEmptyDescriptionParams } });
+
+    cy.get("#consignmentDescription").should("not.have.attr", "readonly");
+    cy.get("#consignmentDescription").should("not.have.class", "app-input--locked");
+    cy.get("#consignmentDescription").should("have.value", "");
+
+    cy.get("#commodityCode").should("not.have.attr", "readonly");
+    cy.get("[data-testid=change-description-button]").should("not.exist");
+  });
+
+  it("renders the Welsh Change button when description is locked", () => {
+    cy.visit(editPageUrl, { qs: { ...editParams, lng: "cy" } });
+    cy.get("[data-testid=change-description-button]").should("contain.text", "Newid");
+
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#consignmentDescription").should("not.have.attr", "readonly");
+    cy.get("#consignmentDescription").should("have.focus");
+    cy.get("[data-testid=change-description-button]").should("not.exist");
+
+    cy.get("body").click(0, 0);
+
+    cy.get("[data-testid=change-description-button]").should("contain.text", "Newid");
+  });
+});
+
 describe("Add Consignment Details: save as draft", () => {
   it("should redirect to processing statements dashboard when save as draft is clicked", () => {
     const testParams: ITestParams = {
@@ -107,6 +205,31 @@ describe("Add Consignment Details: save and continue", () => {
     cy.get("#consignmentDescription").type("Farmed Atlantic Salmon");
     cy.get("[data-testid=save-and-continue]").click();
     cy.url().should("include", `/${baseUrl}/add-catch-details`);
+  });
+
+  it("should submit save and continue when Enter is pressed in commodity code in edit mode", () => {
+    const testParams: ITestParams = {
+      testCaseId: TestCaseId.PSAddConsignmentDetailsEditMode,
+    };
+
+    cy.visit(editPageUrl, { qs: { ...testParams } });
+    cy.get("#commodityCode").type("{enter}");
+
+    cy.url().should("include", `/${baseUrl}/add-catch-details`);
+    cy.url().should("not.include", `/${baseUrl}/remove-product`);
+  });
+
+  it("should submit save and continue when Enter is pressed in unlocked description in edit mode", () => {
+    const testParams: ITestParams = {
+      testCaseId: TestCaseId.PSAddConsignmentDetailsEditMode,
+    };
+
+    cy.visit(editPageUrl, { qs: { ...testParams } });
+    cy.get("[data-testid=change-description-button]").click();
+    cy.get("#consignmentDescription").type("{enter}");
+
+    cy.url().should("include", `/${baseUrl}/add-catch-details`);
+    cy.url().should("not.include", `/${baseUrl}/remove-product`);
   });
 
   it("should redirect to remove product page when remove is clicked in edit mode", () => {

@@ -125,6 +125,7 @@ describe("PS: add processing plant - shared establishment search", () => {
 describe("PS: add processing plant - autocomplete accessibility and country mapping", () => {
   it("keeps ARIA references valid while the results list is closed and open", () => {
     cy.visit(pageUrl, { qs: { testCaseId: TestCaseId.PSAddProcessingPlantSaveAsDraft } });
+    cy.waitForHydration();
 
     cy.get("#processingPlant").should(($input) => {
       expect($input).to.have.attr("aria-expanded", "false");
@@ -149,6 +150,7 @@ describe("PS: add processing plant - autocomplete accessibility and country mapp
 
   it("stores the selected plant country name rather than an object", () => {
     cy.visit(pageUrl, { qs: { testCaseId: TestCaseId.PSAddProcessingPlantSaveAsDraft } });
+    cy.waitForHydration();
 
     cy.get("#processingPlant").type("Coastal");
     cy.get("#processingPlant__listbox [role='option']").contains("Coastal Fish Exports Ltd").click();
@@ -189,6 +191,7 @@ describe("PS: add processing plant - save and continue button", () => {
     cy.visit(pageUrl, {
       qs: { testCaseId: TestCaseId.PSAddProcessingPlantWithSavedSelectionManualAddress },
     });
+    cy.waitForHydration();
 
     cy.get("[data-testid='change-processing-plant']").click();
     cy.get("input#processingPlant").should("have.value", "");
@@ -205,6 +208,7 @@ describe("PS: add processing plant - save and continue button", () => {
     cy.visit(pageUrl, {
       qs: { testCaseId: TestCaseId.PSAddProcessingPlantWithSavedSelectionManualAddress },
     });
+    cy.waitForHydration();
 
     cy.get("[data-testid='change-processing-plant']").click();
     cy.get("input#processingPlant").should("have.value", "").type("Coastal");
@@ -271,6 +275,8 @@ describe("PS: add processing plant - save and continue button", () => {
 
     cy.get("[data-testid='manual-entry-button']").click();
     cy.location("pathname").should("eq", `/create-processing-statement/${documentNumber}/add-processing-plant-address`);
+    // The redirect drops disableScripts, so this page hydrates; typing before that resets the inputs.
+    cy.waitForHydration();
 
     cy.findByText(/^Enter the address manually$/).click();
     cy.get("#buildingNumber").type("22");

@@ -11,6 +11,7 @@ export interface IMainAppProps {
   idmLogoutLink: string;
   idmLogoutPage: string;
   idleTimeoutInMilliseconds: number;
+  autocompleteDebounceMs?: number;
   disableScripts: boolean;
   applicationInsightInstrumentationKey?: string;
   applicationInsightCloudRoleName?: string;

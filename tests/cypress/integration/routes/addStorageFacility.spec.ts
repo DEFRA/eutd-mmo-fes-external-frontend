@@ -82,9 +82,12 @@ describe("SD: which storage facility", () => {
     visitPage(TestCaseId.SDWhichStorageFacilityContinue);
     getStorageFacilitySearchInput().type("10");
     cy.wait("@olderFacilitySearch");
-    getStorageFacilitySearchInput().type("03");
-    cy.wait("@latestFacilitySearch");
+    // Type one character per search so each intermediate query ("100") is always issued, rather than
+    // depending on whether React flushes its search effect between rapid keystrokes.
+    getStorageFacilitySearchInput().type("0");
     cy.wait("@olderFacilitySearch");
+    getStorageFacilitySearchInput().type("3");
+    cy.wait("@latestFacilitySearch");
     cy.get(".autocomplete__option").should("have.length", 1).and("contain.text", "Facility 1003");
   });
 

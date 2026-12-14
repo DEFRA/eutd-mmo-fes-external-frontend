@@ -2,6 +2,12 @@ import { type ITestParams, TestCaseId } from "~/types";
 
 const sdPageUrl = "create-non-manipulation-document/GBR-2022-SD-F71D98A30/what-storage-facility-address";
 
+// Typing before hydration completes lets React re-render the form and drop the typed values.
+const clickEnterAddressManually = () => {
+  cy.waitForHydration();
+  cy.findByText(/^Enter the address manually$/).click();
+};
+
 describe("SD: What storage facility address page", () => {
   beforeEach(() => {
     const testParams: ITestParams = {
@@ -45,7 +51,7 @@ describe("SD: Entering the address manually", () => {
       testCaseId: TestCaseId.SDStorageFacilityAddressManualEntry,
     };
     cy.visit(sdPageUrl, { qs: { ...testParams } });
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
   });
 
   it("should render header", () => {
@@ -76,7 +82,7 @@ describe("SD: Entering the address manually with errors", () => {
     };
 
     cy.visit(sdPageUrl, { qs: { ...testParams } });
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
 
     cy.get("[data-testid=continue]").click();
 
@@ -90,7 +96,7 @@ describe("SD: Entering the address manually with errors", () => {
     };
 
     cy.visit(sdPageUrl, { qs: { ...testParams } });
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
 
     cy.get("#subBuildingName").type("#$!!&&");
     cy.get("[data-testid=continue]").click();
@@ -108,7 +114,7 @@ describe("SD: Entering the address manually with errors", () => {
     };
 
     cy.visit(sdPageUrl, { qs: { ...testParams } });
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
 
     cy.get("[data-testid=continue]").click();
 
@@ -125,7 +131,7 @@ describe("SD: Entering the address manually with errors", () => {
     };
 
     cy.visit(sdPageUrl, { qs: { ...testParams } });
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
 
     cy.get("#subBuildingName").type("Test Bldg");
     cy.get("#buildingNumber").type("123");
@@ -147,7 +153,7 @@ describe("SD: Entering the address manually with errors", () => {
     };
 
     cy.visit(sdPageUrl, { qs: { ...testParams } });
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
 
     cy.location("pathname", { timeout: 30000 }).then((pathname) => {
       if (pathname.includes("/forbidden")) {
@@ -277,7 +283,7 @@ describe("SD: Entering the address manually starts from a blank form", () => {
     };
 
     cy.visit(sdPageUrl, { qs: { ...testParams } });
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
 
     cy.get("#buildingNumber").should("have.value", "");
     cy.get("#buildingName").should("have.value", "");
@@ -295,7 +301,7 @@ describe("SD: Entering the address manually starts from a blank form", () => {
     };
 
     cy.visit(sdPageUrl, { qs: { ...testParams } });
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
 
     cy.get("#townCity").type("Newcastle");
     cy.get("#townCity").should("have.value", "Newcastle");
@@ -307,7 +313,7 @@ describe("SD: Entering the address manually replaces the saved storage facility"
   const checkYourInformationUri = `/create-non-manipulation-document/${documentNumber}/check-your-information`;
 
   const enterManualAddress = () => {
-    cy.findByText(/^Enter the address manually$/).click();
+    clickEnterAddressManually();
 
     // Inputs stay disabled until the page hydrates.
     cy.get("#buildingNumber").should("not.be.disabled").type("123");

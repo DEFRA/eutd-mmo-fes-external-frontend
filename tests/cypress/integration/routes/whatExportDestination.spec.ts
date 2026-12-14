@@ -27,7 +27,8 @@ describe("what export destination page", () => {
     };
     cy.visit(whatExportDestinationUrl, { qs: { ...testParams } });
 
-    cy.get("#exportDestination").should("be.visible").select("France");
+    cy.get("input#exportDestination").should("be.visible").type("France");
+    cy.get(".autocomplete__option").first().should("be.visible").click();
     cy.get('[data-testid="save-draft-button"]').click();
     cy.url().should("include", "/create-processing-statement/processing-statements");
   });

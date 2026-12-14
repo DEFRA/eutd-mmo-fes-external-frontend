@@ -1,6 +1,7 @@
 import { Autocomplete, type AutoCompleteErrorPosition } from "@capgeminiuk/dcx-react-library";
 import { useTranslation } from "react-i18next";
-import type { Species } from "~/types";
+import { useRouteLoaderData } from "react-router";
+import type { IMainAppProps, Species } from "~/types";
 import React, { type ReactElement } from "react";
 import { getAutocompleteStatusText, getResolvedAutocompleteProps } from "~/components/autocompleteFormField-v2.helpers";
 
@@ -39,6 +40,7 @@ type AutocompleteFormFieldProps = {
   searchHandler?: (query: string, options: any[]) => string[];
   onChange?: (value: string) => void;
   customNonJSComp?: ReactElement;
+  debounceMs?: number;
 };
 
 export { getAutocompleteStatusText, getResolvedAutocompleteProps } from "~/components/autocompleteFormField-v2.helpers";
@@ -74,8 +76,11 @@ export const AutocompleteFormField = ({
   searchHandler,
   onChange,
   customNonJSComp,
+  debounceMs,
 }: AutocompleteFormFieldProps) => {
   const { t } = useTranslation("common");
+  const rootData = useRouteLoaderData<IMainAppProps>("root");
+  const resolvedDebounceMs = debounceMs ?? rootData?.autocompleteDebounceMs;
   const [status, setStatus] = React.useState("");
   const resolvedProps = getResolvedAutocompleteProps({
     id,
@@ -100,6 +105,7 @@ export const AutocompleteFormField = ({
     <Autocomplete
       minCharsBeforeSearch={minCharsBeforeSearch}
       minCharsMessage={minCharsMessage}
+      debounceMs={resolvedDebounceMs}
       promptClassName="autocomplete__prompt"
       id={id}
       name={name}

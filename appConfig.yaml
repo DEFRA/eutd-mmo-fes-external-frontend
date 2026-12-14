@@ -19,6 +19,10 @@ appSettings:
     value: '#{{ dynamicsTenantId }}'
     type: config
   
+  - key: API_RATE_LIMIT_PER_MIN
+    value: '30'
+    type: config
+
   - key: APP_USES_HTTPS
     value: 'true'
     type: config
@@ -41,6 +45,10 @@ appSettings:
 
   - key: APPROVED_ESTABLISHMENT_SEARCH_TOKEN_SAFETY_WINDOW_MS
     value: '60000'
+    type: config
+
+  - key: AUTOCOMPLETE_DEBOUNCE_MS
+    value: '300'
     type: config
 
   - key: BASE_URL
