@@ -24,6 +24,19 @@ type AddAddressFormProps = {
   csrf: string;
 };
 
+const getCountryErrorMessage = (errors: IErrorsTransformed, t: any, journey?: Journey) => {
+  if (errors?.country?.message) {
+    switch (journey) {
+      case "processingStatement":
+        return t(errors.country.message + "ProcessingStatement", { ns: "errorsText" });
+      case "storageNotes":
+        return t(errors.country.message + "NonManipulationDocument", { ns: "errorsText" });
+      default:
+        return t(errors.country.message, { ns: "errorsText" });
+    }
+  }
+};
+
 export const AddAddressForm = ({
   postcodeaddress,
   errors,
@@ -218,8 +231,8 @@ export const AddAddressForm = ({
             containerClassName={classNames("govuk-form-group govuk-input--width-20", {
               "govuk-form-group--error": errors?.country,
             })}
-            options={[selectedCountry, ...(countries || []).map((c) => c.officialCountryName)]}
-            errorMessageText={t(errors?.country?.message, { ns: "errorsText" })}
+            options={[...(countries || []).map((c) => c.officialCountryName)]}
+            errorMessageText={getCountryErrorMessage(errors, t, journey)}
             id="country"
             name="country"
             optionsId="country-option"

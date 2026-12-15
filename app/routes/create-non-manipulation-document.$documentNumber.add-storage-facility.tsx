@@ -36,6 +36,7 @@ type StorageFacilitySearchResult = {
   addressLine: string;
   cityName: string;
   postcode: string;
+  country: string;
 };
 
 type LoaderData = {
@@ -160,6 +161,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       addressLine: address.facilityAddressOne ?? "",
       cityName: address.facilityTownCity ?? "",
       postcode: address.facilityPostcode ?? "",
+      country: address.facilityCountry ?? "",
     };
   } else if (hasManualAddress) {
     savedFacilityOption = getSavedManualFacilityLabel(sd);
@@ -170,6 +172,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       addressLine: sd.facilityAddressOne ?? "",
       cityName: sd.facilityTownCity ?? "",
       postcode: sd.facilityPostcode ?? "",
+      country: sd.facilityCountry ?? "",
     };
   }
 
@@ -425,11 +428,12 @@ const WhichStorageFacility = () => {
                 {selectedFacility.postcode && (
                   <p className="govuk-body govuk-!-margin-bottom-1">{selectedFacility.postcode}</p>
                 )}
-                <button
-                  type="button"
-                  className="app-change-button"
+                <a
+                  href="#"
+                  className="govuk-link"
                   data-testid="change-storage-facility"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
                     setFacilityBeingChanged(undefined);
                     setSelectedFacility(undefined);
                     setFacilitySearchDefaultValue("");
@@ -437,7 +441,7 @@ const WhichStorageFacility = () => {
                   }}
                 >
                   {t("commonWhatExportersAddressChangeLink", { ns: "common" })}
-                </button>
+                </a>
               </div>
             ) : (
               <>
@@ -540,6 +544,7 @@ const WhichStorageFacility = () => {
                 <input type="hidden" name="facilityAddressOne" value={facilityToSubmit.addressLine} />
                 <input type="hidden" name="facilityTownCity" value={facilityToSubmit.cityName} />
                 <input type="hidden" name="facilityPostcode" value={facilityToSubmit.postcode} />
+                <input type="hidden" name="facilityCountry" value={facilityToSubmit.country} />
               </>
             )}
             <div className="govuk-button-group">

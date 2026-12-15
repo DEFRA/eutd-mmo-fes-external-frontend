@@ -1,7 +1,7 @@
 import type { ExporterAddressStep, ICountry, ILookUpAddressDetails, ProcessingStatement } from "~/types";
 
 export const createResponseData = (
-  documentNumber: string,
+  documentNumber: string | undefined,
   session: any,
   countries: ICountry[],
   processingStatementData: ProcessingStatement,
