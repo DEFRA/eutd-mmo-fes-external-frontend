@@ -32,7 +32,14 @@ const token = {
 const setupDefaultMocks = () =>
   [
     rest.get(NOTIFICATION_URL, (req, res, ctx) => res(ctx.status(204))),
-    rest.get(COUNTRIES_URL, (req, res, ctx) => res(ctx.json(countries))),
+    rest.get(COUNTRIES_URL, (req, res, ctx) => {
+      const isoCodeAlpha2 = req.url.searchParams.get("isoCodeAlpha2")?.trim();
+      const payload = isoCodeAlpha2
+        ? countries.filter((country) => country.isoCodeAlpha2 === isoCodeAlpha2)
+        : countries;
+
+      return res(ctx.json(payload));
+    }),
     rest.get(getAddExporterDetailsUrl("catchCertificate"), (req, res, ctx) => res(ctx.json(empty))),
     rest.get(getAddExporterDetailsUrl(null as never), (req, res, ctx) => res(ctx.json(empty))),
     rest.get(mockGetIdmUserDetails, (req, res, ctx) => res(ctx.json(dynamixUserDetails))),

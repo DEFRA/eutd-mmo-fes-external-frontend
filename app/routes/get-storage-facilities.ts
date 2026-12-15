@@ -51,6 +51,7 @@ export const loader: LoaderFunction = async ({ request }) => {
           addressLine: address.facilityAddressOne ?? "",
           cityName: address.facilityTownCity ?? "",
           postcode: address.facilityPostcode ?? "",
+          country: address.facilityCountry ?? "",
         };
       });
 

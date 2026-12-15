@@ -68,7 +68,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const postcode = session.get("postcode");
   const addressOne = session.get("addressOne");
 
-  const countries: ICountry[] = await getCountries();
+  const countries: ICountry[] = await getCountries("GB");
 
   if (!isEmpty(postcode)) {
     const response: ILookUpAddress = await postCodeLookUp(postcode);
@@ -346,7 +346,7 @@ export const action: ActionFunction = async ({ request, params }) => {
     session.set("csrf", csrf);
 
     const updatedSession = await commitSession(session);
-    const countries: ICountry[] = await getCountries();
+    const countries: ICountry[] = await getCountries("GB");
     const response: ILookUpAddress = await postCodeLookUp(formData.plantPostcode);
     const postcodeaddresses: ILookUpAddressDetails[] = response.data;
     const postcodeaddress: ILookUpAddressDetails | undefined = postcodeaddresses.find(
@@ -404,7 +404,7 @@ export const action: ActionFunction = async ({ request, params }) => {
     const updatedSession = await commitSession(session);
 
     const [countries, existingStatement] = await Promise.all([
-      getCountries(),
+      getCountries("GB"),
       getProcessingStatement(bearerToken, documentNumber),
     ]);
     const ps = existingStatement as ProcessingStatement;

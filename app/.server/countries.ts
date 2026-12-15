@@ -6,16 +6,30 @@ import { cacheGet, cacheSet } from "./referenceDataCache";
 
 const COUNTRIES_CACHE_KEY = "ref:countries";
 
-export const getCountries = async (): Promise<ICountry[]> => {
-  const cached = cacheGet<ICountry[]>(COUNTRIES_CACHE_KEY);
-  if (cached) {
-    return cached;
+const getCountriesUrl = (isoCode?: string): string => {
+  if (!isoCode) {
+    return COUNTRIES_URL;
+  }
+
+  const url = new URL(COUNTRIES_URL);
+  url.searchParams.set("isoCodeAlpha2", isoCode);
+  return url.toString();
+};
+
+export const getCountries = async (isoCode?: string): Promise<ICountry[]> => {
+  const trimmedIsoCode = isoCode?.trim();
+
+  if (!trimmedIsoCode) {
+    const cached = cacheGet<ICountry[]>(COUNTRIES_CACHE_KEY);
+    if (cached) {
+      return cached;
+    }
   }
 
   try {
-    const response: Response = await getReferenceData(COUNTRIES_URL);
+    const response: Response = await getReferenceData(getCountriesUrl(trimmedIsoCode));
     const countries = await onGetCountriesResponse(response);
-    if (countries.length > 0) {
+    if (!trimmedIsoCode && countries.length > 0) {
       cacheSet(COUNTRIES_CACHE_KEY, countries);
     }
     return countries;

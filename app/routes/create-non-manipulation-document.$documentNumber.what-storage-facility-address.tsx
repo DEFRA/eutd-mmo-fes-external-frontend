@@ -85,7 +85,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     new URL(request.url).searchParams.get("nextUri")
   );
   const [countries, lookupResponse] = await Promise.all([
-    getCountries(),
+    getCountries("GB"),
     isEmpty(postcode) ? Promise.resolve(null as ILookUpAddress | null) : postCodeLookUp(postcode),
   ]);
 
@@ -476,6 +476,7 @@ const WhatFacilityAddress = () => {
             countries={countries}
             actionUri={actionUri}
             csrf={actionCsrf ?? csrf}
+            journey="storageNotes"
           />
         );
       default:
