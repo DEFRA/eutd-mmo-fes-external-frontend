@@ -10,7 +10,6 @@ import {
   getCountries,
   postCodeLookUp,
   getProcessingStatement,
-  validateResponseData,
   updateProcessingStatement,
   addManualExporterAddress,
   hasLookUpAddressError,
@@ -29,7 +28,6 @@ import type {
   IErrorsTransformed,
   ICountry,
   ProcessingStatement,
-  IUnauthorised,
   IError,
   Exporter,
   IExporter,
@@ -42,14 +40,6 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const testCaseId = setApiMock(request.url);
 
   const { documentNumber = "" } = params;
-
-  const bearerToken = await getBearerTokenForRequest(request);
-  const processingStatement: ProcessingStatement | IUnauthorised = await getProcessingStatement(
-    bearerToken,
-    documentNumber
-  );
-
-  validateResponseData(processingStatement);
 
   const session = await getSessionFromRequest(request);
   let shouldUpdateSession = !session.has("csrf");
@@ -174,7 +164,7 @@ const handleContinueManualAddress = async (
   session.set("csrf", csrf);
 
   const selectedCountry = form.get("country") as string;
-  const countries: ICountry[] = await getCountries();
+  const countries: ICountry[] = await getCountries("GB");
   const countryData: ICountry = getCountryData(countries, selectedCountry);
 
   const lookUpAddress: ILookUpAddressDetails = {

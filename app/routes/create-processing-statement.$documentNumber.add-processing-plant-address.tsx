@@ -90,7 +90,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   // data, and (when a postcode is already in the session) the address lookup.
   const [processingStatement, countries, lookupResponse] = await Promise.all([
     getProcessingStatement(plantAddressBearerToken, documentNumber),
-    getCountries(),
+    getCountries("GB"),
     isEmpty(postcode) ? Promise.resolve(null as ILookUpAddress | null) : postCodeLookUp(postcode),
   ]);
 
@@ -230,7 +230,7 @@ export const action: ActionFunction = async ({ request, params }): Promise<Respo
       ["currentStep", "postcode", "addressOne"]
     );
 
-    const countries: ICountry[] = await getCountries();
+    const countries: ICountry[] = await getCountries("GB");
     const { postcodeaddress } = await handlePostcodeLookup(
       plantAddressFormData.plantPostcode,
       plantAddressFormData.plantAddressOne
@@ -284,7 +284,7 @@ export const action: ActionFunction = async ({ request, params }): Promise<Respo
     ]);
 
     const [countries, existingStatement] = await Promise.all([
-      getCountries(),
+      getCountries("GB"),
       getProcessingStatement(plantAddressBearerToken, documentNumber),
     ]);
     const ps = existingStatement as ProcessingStatement;
@@ -296,7 +296,7 @@ export const action: ActionFunction = async ({ request, params }): Promise<Respo
       city: ps.plantTownCity ?? "",
       county: ps.plantCounty ?? "",
       postCode: ps.plantPostcode ?? "",
-      country: ps.plantCountry ?? "",
+      country: ps.plantCountry ?? countries.find((c) => c.isoCodeAlpha2 === "GB")?.officialCountryName,
     };
 
     return createJsonResponse(
@@ -400,7 +400,7 @@ const handleContinueManualAddress = async (
   session.set("currentStep", plantAddressCurrentStep);
   session.set("csrf", csrf);
   const selectedCountry = form.get("country") as string;
-  const countries: ICountry[] = await getCountries();
+  const countries: ICountry[] = await getCountries("GB");
   const countryData: ICountry = getCountryData(countries, selectedCountry);
 
   const lookUpAddress: ILookUpAddressDetails = {
