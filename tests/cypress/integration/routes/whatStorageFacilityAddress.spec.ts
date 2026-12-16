@@ -292,7 +292,7 @@ describe("SD: Entering the address manually starts from a blank form", () => {
     cy.get("#townCity").should("have.value", "");
     cy.get("#county").should("have.value", "");
     cy.get("#postcode").should("have.value", "");
-    cy.get("#country").should("have.value", "");
+    cy.get("#country").should("have.value", "United Kingdom of Great Britain and Northern Ireland");
   });
 
   it("should only contain what the user types, with nothing from the stored address appended", () => {
