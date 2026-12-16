@@ -13,7 +13,7 @@ const onPostCodeResponse = async (response: Response): Promise<ILookUpAddress> =
   switch (response.status) {
     case 200:
       return { data, errors: [] };
-    case 400:
+    case 400: {
       const errorMessage: string = getErrorMessage(data.postcode);
       return {
         data,
@@ -24,6 +24,7 @@ const onPostCodeResponse = async (response: Response): Promise<ILookUpAddress> =
           },
         ],
       };
+    }
     default:
       throw new Error(`Unexpected error: ${response.status}`);
   }

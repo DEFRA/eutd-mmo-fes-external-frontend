@@ -20,6 +20,7 @@ export const createResponseData = (
     plantTownCity: processingStatementData.plantTownCity,
     plantPostcode: processingStatementData.plantPostcode,
     plantName: processingStatementData.plantName,
+    plantCountry: processingStatementData.plantCountry,
   };
 
   if (postcodeData) {

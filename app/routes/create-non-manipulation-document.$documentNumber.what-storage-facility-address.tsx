@@ -324,7 +324,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       city: "",
       county: "",
       postCode: "",
-      country: "",
+      country: countries.find((c) => c.isoCodeAlpha2 === "GB")?.officialCountryName,
     };
 
     return new Response(JSON.stringify({ currentStep, postcodeaddress: postcodeaddress, countries, csrf }), {

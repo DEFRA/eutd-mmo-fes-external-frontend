@@ -130,6 +130,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     "plantCountry",
     "plantTownCity",
     "plantPostcode",
+    "plantCountry",
   ]);
 
   const minCharsBeforeSearch = Number.parseInt(getEnv().APPROVED_ESTABLISHMENT_SEARCH_MIN_LENGTH, 10);
