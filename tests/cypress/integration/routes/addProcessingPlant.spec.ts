@@ -255,14 +255,18 @@ describe("PS: add processing plant - save and continue button", () => {
       "eq",
       `/create-processing-statement/${documentNumber}/what-processing-plant-address`
     );
+    cy.waitForHydration();
     cy.findByText(/^Enter the address manually$/).click();
-    cy.get("#buildingNumber").type("12");
-    cy.get("#streetName").type("Dock Street");
-    cy.get("#townCity").type("Hull");
-    cy.get("#postcode").type("HU1 2AB");
-    cy.get("#country").type("United Kingdom");
+    cy.get("#buildingNumber").clear().type("12");
+    cy.get("#streetName").clear().type("Dock Street");
+    cy.get("#townCity").clear().type("Hull");
+    cy.get("#postcode").clear().type("HU1 2AB");
+    cy.get("#country").clear().type("United Kingdom");
     cy.get("[data-testid=continue]").click();
 
+    cy.location("pathname").should("eq", `/create-processing-statement/${documentNumber}/add-processing-plant-address`);
+    cy.contains("12, Dock Street").should("be.visible");
+    cy.contains("HU1 2AB").should("be.visible");
     cy.get("[data-testid='save-and-continue']").click();
     cy.location("pathname").should("eq", `/create-processing-statement/${documentNumber}/add-processing-plant-details`);
     cy.get("#plantName").should("be.visible");
