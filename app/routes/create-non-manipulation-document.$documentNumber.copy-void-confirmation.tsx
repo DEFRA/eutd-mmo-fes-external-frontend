@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { ErrorResponse } from "~/types";
 import { CopyVoidDocumentComponent } from "~/composite-components";
 import { copyVoidConfirmationLoader, copyVoidConfirmationAction } from "~/.server";

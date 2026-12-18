@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Main } from "~/components";
 import { getJourneyHeader } from "~/helpers/dashboard";
 import { useTranslation } from "react-i18next";

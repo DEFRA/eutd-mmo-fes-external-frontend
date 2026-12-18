@@ -1,4 +1,3 @@
-import * as React from "react";
 import { type LoaderFunction, type ActionFunction } from "react-router";
 import { WhatExportDestinationComponent } from "~/composite-components";
 import { WhatExportDestinationAction, WhatExportDestinationLoader } from "~/.server";

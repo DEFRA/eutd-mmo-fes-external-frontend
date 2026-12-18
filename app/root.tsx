@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { applicationinsights, getApplicationInsights } from "~/applicationInsightsService";
 import { serverApplicationinsights } from "./applicationInsightsService.server";
@@ -103,7 +103,7 @@ const Template = ({
   clarityProjectId,
   children,
   analyticsCookieAccepted,
-}: React.PropsWithChildren<IMainAppProps>) => {
+}: PropsWithChildren<IMainAppProps>) => {
   const ref = useRef<HTMLSpanElement>(null);
   const { pathname } = useLocation();
   const { i18n } = useTranslation();

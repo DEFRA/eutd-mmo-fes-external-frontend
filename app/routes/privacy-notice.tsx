@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Main } from "~/components";
 import { PrivacyNotice } from "~/composite-components";
 

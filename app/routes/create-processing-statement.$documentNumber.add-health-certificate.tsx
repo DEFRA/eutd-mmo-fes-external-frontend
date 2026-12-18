@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useLoaderData, useActionData, redirect, type LoaderFunction, type ActionFunction } from "react-router";
 
 import { useTranslation } from "react-i18next";

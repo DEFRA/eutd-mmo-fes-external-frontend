@@ -1,4 +1,3 @@
-import * as React from "react";
 import { route } from "routes-gen";
 import { Main } from "~/components";
 import { Link, useLoaderData } from "react-router-dom";

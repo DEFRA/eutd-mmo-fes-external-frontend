@@ -1,4 +1,3 @@
-import * as React from "react";
 import { WhatExportersAddress } from "~/composite-components";
 import { type ActionFunction, type LoaderFunction, redirect, useParams } from "react-router";
 import { useTranslation } from "react-i18next";

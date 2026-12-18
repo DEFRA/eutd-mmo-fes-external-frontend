@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Main, SecureForm } from "~/components";
 import { PrivacyNotice } from "~/composite-components";
 import { Button, BUTTON_TYPE } from "@capgeminiuk/dcx-react-library";

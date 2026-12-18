@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageToggle } from "./languageToggle";
 import type { ILanguageToggleProps } from "~/types";

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Main, Title } from "~/components";
 import { useTranslation } from "react-i18next";
 import { useRouteLoaderData } from "react-router";

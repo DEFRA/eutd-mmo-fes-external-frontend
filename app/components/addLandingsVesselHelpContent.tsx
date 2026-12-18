@@ -1,5 +1,4 @@
 import { Details } from "@capgeminiuk/dcx-react-library";
-import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 type AddLandingsVesselHelpContent = {

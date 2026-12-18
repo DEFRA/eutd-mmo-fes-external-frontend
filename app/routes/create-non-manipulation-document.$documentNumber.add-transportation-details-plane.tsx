@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useActionData, useLoaderData, redirect, type LoaderFunction, type ActionFunction } from "react-router";
 import { route } from "routes-gen";
 import type { ICountry, ITransport, IUnauthorised, Journey, StorageDocument } from "~/types";

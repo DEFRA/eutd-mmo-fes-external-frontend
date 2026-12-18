@@ -1,4 +1,3 @@
-import * as React from "react";
 import { redirect, useActionData, useLoaderData, type ActionFunction, type LoaderFunction } from "react-router";
 import { route } from "routes-gen";
 import { RemoveStorageDocumentProduct } from "~/composite-components";

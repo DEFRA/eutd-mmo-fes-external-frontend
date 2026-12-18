@@ -2,7 +2,7 @@ import { FormCheckbox } from "@capgeminiuk/dcx-react-library";
 import { useActionData, useLoaderData, type ActionFunction, type LoaderFunction } from "react-router";
 
 import { Main, BackToProgressLink, ErrorSummary, ErrorMessage, SecureForm } from "~/components";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, type ChangeEvent } from "react";
 import { ButtonGroup, WhoseWaters } from "~/composite-components";
 import { useTranslation } from "react-i18next";
 import { ClientOnly } from "remix-utils/client-only";
@@ -48,7 +48,7 @@ const WhoseWatersWereTheyCaughtIn = () => {
   const [checked, setChecked] = useState<boolean>(
     actionData?.caughtInOtherWaters === "Y" || caughtInOtherWaters === "Y"
   );
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setChecked(event.currentTarget.checked);
   };
   const { t } = useTranslation(["whoseWatersWereTheyCaughtIn", "common", "errorsText"]);

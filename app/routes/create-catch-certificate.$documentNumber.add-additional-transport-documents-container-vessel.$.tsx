@@ -1,4 +1,3 @@
-import * as React from "react";
 import { AddAdditionalTransportDocuments } from "~/composite-components";
 import {
   useLoaderData,

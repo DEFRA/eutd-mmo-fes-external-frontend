@@ -1,4 +1,3 @@
-import * as React from "react";
 import { type LoaderFunction, type ActionFunction } from "react-router";
 import { route } from "routes-gen";
 import type { ErrorResponse } from "~/types";

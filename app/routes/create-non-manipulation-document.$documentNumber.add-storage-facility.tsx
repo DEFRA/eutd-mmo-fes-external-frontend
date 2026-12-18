@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { useEffect, useState } from "react";
 import { route } from "routes-gen";
 import { useLoaderData, redirect, type LoaderFunction, type ActionFunction, useActionData } from "react-router";

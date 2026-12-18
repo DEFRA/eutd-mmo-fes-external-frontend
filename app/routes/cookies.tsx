@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useEffect, useRef } from "react";
 import { ErrorMessage, ErrorSummary, Main, SecureForm, Title } from "~/components";
 import { useLoaderData, useLocation, type ActionFunction, type LoaderFunction } from "react-router";

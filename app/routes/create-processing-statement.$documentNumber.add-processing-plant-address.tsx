@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Main, Title, BackToProgressLink, ErrorSummary, SecureForm } from "~/components";
 import { useTranslation } from "react-i18next";
 import { Button, BUTTON_TYPE } from "@capgeminiuk/dcx-react-library";

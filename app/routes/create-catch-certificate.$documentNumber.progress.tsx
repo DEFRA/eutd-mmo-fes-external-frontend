@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { LoaderFunction, ActionFunction } from "react-router";
 import { progressAction, progressPageLoader } from "~/.server";
 import type { ErrorResponse } from "~/types";

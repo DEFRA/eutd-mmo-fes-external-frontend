@@ -1,4 +1,3 @@
-import * as React from "react";
 import { type LoaderFunction, type ActionFunction } from "react-router";
 import { addYourReferenceLoader, addYourReferenceAction } from "~/.server";
 import { AddYourReferenceCommon } from "~/composite-components";

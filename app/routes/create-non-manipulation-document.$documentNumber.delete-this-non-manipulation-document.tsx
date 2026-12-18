@@ -1,4 +1,3 @@
-import * as React from "react";
 import { route } from "routes-gen";
 import { type ActionFunction, type LoaderFunction } from "react-router";
 import { DeleteDraftForm } from "~/composite-components";

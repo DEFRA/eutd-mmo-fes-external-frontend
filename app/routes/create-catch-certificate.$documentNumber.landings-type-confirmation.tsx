@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Button, BUTTON_TYPE } from "@capgeminiuk/dcx-react-library";
 import { useActionData, useLoaderData, type ActionFunction, type LoaderFunction } from "react-router";
 import { route } from "routes-gen";

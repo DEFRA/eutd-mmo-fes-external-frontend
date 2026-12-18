@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Button, BUTTON_TYPE, Tab, TabGroup } from "@capgeminiuk/dcx-react-library";
 import { useActionData, useLoaderData, type LoaderFunction, type ActionFunction } from "react-router";
 

@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { LoaderFunction } from "react-router";
 import { DocumentCreatedComponent } from "~/composite-components";
 import { documentCreatedLoader } from "~/.server";

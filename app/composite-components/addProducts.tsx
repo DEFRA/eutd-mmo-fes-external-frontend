@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, type ChangeEvent } from "react";
 import { useNavigation } from "react-router";
 import { useIsHydrated } from "~/hooks";
 import { type Navigation } from "@remix-run/router";
@@ -143,7 +143,7 @@ export const AddProducts = ({
     setCurrentCommodityCode("");
   };
 
-  const handleStateChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleStateChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setCurrentStateLabel((event.target as HTMLSelectElement).options[event.target.selectedIndex].text);
     setCurrentState(event.target.value);
     setPresentationHolder([]);
@@ -153,14 +153,14 @@ export const AddProducts = ({
     setCurrentCommodityCode("");
   };
 
-  const handlePresentationChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+  const handlePresentationChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setCurrentPresentation(event.target.value);
     setCurrentPresentationLabel((event.target as HTMLSelectElement).options[event.target.selectedIndex].text);
     setCommodityCodesHolder([]);
     setCurrentCommodityCode("");
   };
 
-  const handleCommodityCodeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleCommodityCodeChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setCurrentCommodityCode(event.target.value);
   };
 

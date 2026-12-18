@@ -15,7 +15,6 @@ import { useTranslation } from "react-i18next";
 import { ErrorMessage, ErrorSummary, Main, SecureForm } from "~/components";
 import setApiMock from "tests/msw/helpers/setApiMock";
 import { getSessionFromRequest, commitSession } from "~/sessions.server";
-import * as React from "react";
 import { displayErrorMessages, getTransformedError } from "~/helpers";
 import isEmpty from "lodash/isEmpty";
 

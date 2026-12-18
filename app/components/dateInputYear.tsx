@@ -1,5 +1,5 @@
 import isEmpty from "lodash/isEmpty";
-import React from "react";
+import type React from "react";
 import type { IError } from "~/types";
 
 type DateInputYearProps = {
