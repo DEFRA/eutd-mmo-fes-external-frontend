@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useActionData, useLoaderData, useLocation, type LoaderFunction, type ActionFunction } from "react-router";
 
 import { route } from "routes-gen";

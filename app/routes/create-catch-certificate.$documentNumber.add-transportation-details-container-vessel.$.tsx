@@ -1,4 +1,3 @@
-import * as React from "react";
 import isEmpty from "lodash/isEmpty";
 import { Main, BackToProgressLink, ErrorSummary, SecureForm } from "~/components";
 import { ButtonGroup, CatchCertificateTransportationDetails } from "~/composite-components";

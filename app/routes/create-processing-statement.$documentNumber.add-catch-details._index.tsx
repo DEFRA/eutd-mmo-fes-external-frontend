@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { type JSXElementConstructor, type ReactElement, useEffect, useState } from "react";
 import {
   useLoaderData,

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { ServerRouter } from "react-router";
 import type { EntryContext } from "@react-router/node";
 import { createInstance } from "i18next";

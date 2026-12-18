@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { getEnv } from "~/env.server";
 import { route } from "routes-gen";

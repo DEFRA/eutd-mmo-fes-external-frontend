@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useLoaderData, type LoaderFunction, type ActionFunction } from "react-router";
 
 import type { ErrorResponse, ManageFavouritesProps } from "~/types";

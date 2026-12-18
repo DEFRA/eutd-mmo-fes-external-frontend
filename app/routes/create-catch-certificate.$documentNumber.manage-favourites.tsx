@@ -1,4 +1,3 @@
-import * as React from "react";
 import { ManageFavouritesHomeComponent } from "~/composite-components";
 import { useLoaderData, type LoaderFunction, type ActionFunction } from "react-router";
 import { manageFavouritesLoader, manageFavouritesAction } from "~/.server";

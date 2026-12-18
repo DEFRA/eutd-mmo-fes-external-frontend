@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import * as React from "react";
 import { Main } from "~/components";
 import { useScrollOnPageLoad } from "~/hooks";
 import type { Journey } from "~/types";

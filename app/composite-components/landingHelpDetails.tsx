@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Details, List, ListItem, TYPE_LIST } from "@capgeminiuk/dcx-react-library";
 import { useTranslation } from "react-i18next";
 

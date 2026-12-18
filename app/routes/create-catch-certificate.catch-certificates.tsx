@@ -1,4 +1,3 @@
-import * as React from "react";
 import isEmpty from "lodash/isEmpty";
 import { Link, PrefetchPageLinks, useLoaderData, useSearchParams } from "react-router-dom";
 import { type MetaFunction, type ActionFunction, type LoaderFunction, redirect } from "react-router";

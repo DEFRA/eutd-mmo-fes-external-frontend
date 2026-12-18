@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useActionData, useLoaderData, type LoaderFunction, type ActionFunction, useLocation } from "react-router";
 
 import type { ILandingsEntryOptionGet, LandingsEntryOptionType } from "~/types";

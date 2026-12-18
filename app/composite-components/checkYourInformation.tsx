@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import lowerCase from "lodash/lowerCase";
 import isEmpty from "lodash/isEmpty";
 import { Main, NotificationBanner, ErrorSummary, Title, SecureForm, formatAddress, ErrorMessage } from "~/components";
-import * as React from "react";
+import type * as React from "react";
 import moment from "moment";
 import capitalize from "lodash/capitalize";
 

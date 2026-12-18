@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { type FormEventHandler, type MouseEventHandler } from "react";
 import { Link, useActionData, useLoaderData, useSubmit, useNavigation } from "react-router-dom";
 import { BackToProgressLink, Main, Title, NotificationBanner, ErrorSummary, SecureForm } from "~/components";

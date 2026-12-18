@@ -1,4 +1,3 @@
-import * as React from "react";
 import { type ActionFunction, type LoaderFunction, type TypedResponse } from "react-router";
 import { route } from "routes-gen";
 import { deleteDraftFormAction, deleteDraftFormLoader } from "~/.server";

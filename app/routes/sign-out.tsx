@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useLoaderData, useNavigate } from "react-router-dom";
 import { type LoaderFunction, type ActionFunction, redirect } from "react-router";
 import { useEffect, useState } from "react";

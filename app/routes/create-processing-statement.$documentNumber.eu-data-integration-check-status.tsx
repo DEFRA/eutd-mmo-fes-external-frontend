@@ -2,7 +2,6 @@ import { type LoaderFunction, type MetaFunction, useLoaderData } from "react-rou
 import { route } from "routes-gen";
 import { EuDataIntegrationLoader } from "~/.server/eu-data-integration";
 import { getMeta } from "~/helpers";
-import * as React from "react";
 import type { EuStatus } from "~/types";
 import { EuDataIntegrationSuccessful, EuDataIntegrationFailed, EuDataIntegrationPending } from "~/composite-components";
 
