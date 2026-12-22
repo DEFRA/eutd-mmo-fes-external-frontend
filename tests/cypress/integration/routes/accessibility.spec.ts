@@ -9,6 +9,8 @@ describe("Accessibility page", () => {
     cy.get('a[href="https://www.gov.uk/help/accessibility-statement"]').should("exist");
     cy.get('a[href^="tel:"]').should("contain.text", "0330 159 1989");
     cy.get('a[href="mailto:dominic.Horsfall@marinemanagement.org.uk"]').should("exist");
+    cy.contains("p", "This statement was prepared on 22 December 2026.").should("be.visible");
+    cy.contains("p", "This service was last tested on 22 December 2026.").should("be.visible");
   });
 
   it("navigates to accessibility via in-app link", () => {
